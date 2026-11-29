@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1628">
+<meta name="apple-mobile-web-app-title" content="Meaning">
+<title>Trina's Search for Meaning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f1628; --card:rgba(27,37,66,.82); --ink:#f1ecdc; --muted:#a3a9c4; --line:#2f3b60;
+    --sage:#a58be0; --sage-soft:#2d2853; --clay:#e8c46a; --clay-soft:#332c1e;
+    --radius:16px; color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+  body{min-height:100vh;background:radial-gradient(circle at 82% 6%,rgba(241,236,220,.16),rgba(241,236,220,0) 28%),linear-gradient(180deg,#070a14 0%,#18223d 38%,#141c33 70%,#06080f 100%) fixed}
+  .wrap{max-width:720px;margin:0 auto;padding:28px 18px 60px}
+  header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+  h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:34px;margin:0;letter-spacing:-.01em;color:#f1ecdc;text-shadow:0 0 18px rgba(241,236,220,.25)}
+  .tag{color:var(--muted);margin:0 0 22px}
+  nav button{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;padding:4px 6px;border-radius:8px}
+  nav button:hover,nav button.on{color:var(--ink);background:var(--line)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  textarea{width:100%;min-height:110px;resize:vertical;border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit;background:rgba(7,10,20,.55);color:var(--ink)}
+  textarea:focus{outline:2px solid var(--sage);outline-offset:1px;border-color:transparent}
+  label.big{display:block;font-family:Fraunces,Georgia,serif;font-size:21px;margin-bottom:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+  .chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+  .chip.on{background:var(--sage);border-color:var(--sage);color:#fff;font-weight:600}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+  .btn{border:0;border-radius:12px;padding:11px 18px;font:inherit;font-weight:600;cursor:pointer;background:var(--sage);color:#fff}
+  .btn:disabled{opacity:.5;cursor:default}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+  .btn.clay{background:var(--clay);color:#1b1a14}
+  .small{font-size:13px;color:var(--muted)}
+  .hidden{display:none !important}
+  .entry{border-top:1px solid var(--line);padding:14px 0}
+  .entry:first-child{border-top:0}
+  .entry .d{font-size:12px;color:var(--muted)}
+  .breath{display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px 0}
+  .orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fbf7e6,#d8d0b4 70%,#bdb59a);box-shadow:0 0 60px rgba(241,236,220,.35);transform:scale(.55);transition:transform 4s ease-in-out}
+  .orb.in{transform:scale(1)}
+  .cue{font-family:Fraunces,Georgia,serif;font-size:22px;color:var(--clay)}
+  .safety{margin-top:22px;font-size:13px;color:var(--muted);border-left:3px solid var(--clay);padding:4px 0 4px 12px}
+  .touch-q{font-family:Fraunces,Georgia,serif;font-size:18px;line-height:1.5;border-left:3px solid var(--sage);padding:4px 0 4px 16px;margin:0;white-space:pre-wrap}
+  .touch-q cite{display:block;font-family:Inter,sans-serif;font-style:normal;font-size:12px;color:var(--muted);margin-top:6px}
+  .qlist .touch-q{margin:16px 0}
+  h3.sec{font-size:13px;color:var(--muted);margin:26px 0 0;text-transform:uppercase;letter-spacing:.06em}
+  details summary{cursor:pointer;color:var(--muted);font-size:14px}
+  details ul{margin:8px 0 0;padding-left:20px;font-size:14px;color:var(--muted)}
+  .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .spike-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  .opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:rgba(7,10,20,.35);color:var(--ink);border-radius:12px;padding:12px 14px;margin:8px 0 0;font:inherit;cursor:pointer}
+  .opt b{color:var(--clay);font-weight:600}
+  .opt.on{border-color:var(--sage);background:var(--sage-soft)}
+  .how{margin:8px 0 0;padding:12px 14px;border-left:3px solid var(--sage);background:rgba(7,10,20,.35);border-radius:0 12px 12px 0}
+  .clock{font-family:Fraunces,Georgia,serif;font-size:32px;color:var(--clay);min-width:84px}
+  .scale{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+  .scale button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(7,10,20,.35);color:var(--ink);font:inherit;cursor:pointer}
+  .scale button.on{background:var(--sage);border-color:var(--sage);color:#fff}
+  ul.steps{padding-left:20px} ul.steps li{margin:6px 0}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--sage-soft);border:1px solid var(--sage);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Trina's Search for Meaning</h1>
+    <nav>
+      <button id="nav-talk" class="on">Talk it through</button>
+      <button id="nav-breathe">Settle first</button>
+      <button id="nav-touch">Touchstones</button>
+      <button id="nav-saved">What I've learned</button>
+    </nav>
+  </header>
+  <p class="tag">For thoughts about things you can't control. Type what's looping, and work through it until you know what to do with it, and what it might mean for you.</p>
+
+  <!-- TALK -->
+  <section id="view-talk">
+    <blockquote id="daily" class="touch-q" style="margin:0 0 18px"></blockquote>
+    <div class="card">
+      <label class="big" for="thought">What's the thought that won't let go?</label>
+      <textarea id="thought" placeholder="e.g. I keep imagining the layoffs will hit our team and I can't stop running the worst case…"></textarea>
+      <div class="small" style="margin-top:12px">How strong is it right now?</div>
+      <div class="chips" id="intensity">
+        <button class="chip" data-v="a little">A little</button>
+        <button class="chip on" data-v="a lot">A lot</button>
+        <button class="chip" data-v="overwhelming">Overwhelming</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="begin">Talk it through ↗</button>
+        <button class="btn ghost" id="spike-open">Get through the spike first</button>
+      </div>
+      <p class="note">The conversation runs on Claude, so it opens in a new tab. Your thought is copied as you go; just paste it in.</p>
+      <details style="margin-top:16px">
+        <summary>What this draws on</summary>
+        <ul>
+          <li>Cognitive therapy (Aaron Beck, David Burns): spotting thinking traps and testing the thought</li>
+          <li>Bessel van der Kolk, <em>The Body Keeps the Score</em>: calming the body before reasoning with the mind</li>
+          <li>Acceptance &amp; Commitment Therapy (Steven Hayes, Russ Harris): unhooking from thoughts, acting on values</li>
+          <li>DBT distress tolerance (Marsha Linehan): crisis survival skills, radical acceptance</li>
+          <li>Viktor Frankl, <em>Man's Search for Meaning</em> and logotherapy: choosing your attitude toward what you can't change; meaning through what you do, who you love, and how you bear suffering</li>
+          <li>Self-compassion research (Kristin Neff)</li>
+          <li>The Stoics: Epictetus, Seneca and Marcus Aurelius</li>
+          <li>Practical lessons from Seano McFarland and guests on <em>The Seano Show</em></li>
+          <li>Thich Nhat Hanh: the present moment, holding painful feelings with care, "no mud, no lotus", watering seeds, deep listening</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- SPIKE -->
+  <section id="view-spike" class="hidden">
+    <div class="card">
+      <div class="spike-top"><label class="big" id="spike-title"></label><span class="small" id="spike-step"></span></div>
+      <div id="spike-body"></div>
+      <div class="row" id="spike-nav"></div>
+    </div>
+  </section>
+
+  <!-- BREATHE -->
+  <section id="view-breathe" class="hidden">
+    <div class="card">
+      <label class="big">Settle the body first</label>
+      <p class="small" style="margin-top:-4px">When the alarm is loud, reasoning doesn't land yet. A slow out-breath, longer than the in-breath, tells your nervous system you're safe enough to think. One minute is plenty.</p>
+      <div class="breath">
+        <div class="orb" id="orb"></div>
+        <div class="cue" id="cue">Ready when you are</div>
+        <div class="row" style="justify-content:center">
+          <button class="btn" id="breathe-go">Begin 1 minute</button>
+          <button class="btn ghost" id="breathe-stop">Stop</button>
+        </div>
+      </div>
+      <div class="row" style="justify-content:center;margin-bottom:14px"><button class="btn clay" id="spike-open2">Get through the spike, step by step</button></div>
+      <p class="small">Also good: press your feet into the floor and name 5 things you can see, 4 you can hear, 3 you can touch. Then come back and talk it through.</p>
+    </div>
+  </section>
+
+  <!-- TOUCHSTONES -->
+  <section id="view-touch" class="hidden">
+    <div class="card">
+      <label class="big">Trina's touchstones</label>
+      <p class="small" style="margin-top:-4px">Lines that matter to you, from Viktor Frankl, the Stoics, <em>The Seano Show</em> and Thich Nhat Hanh. Stoic lines are from public-domain translations (George Long; Richard Gummere).</p>
+      <h3 class="sec">Viktor Frankl</h3><div class="qlist" id="touch-list"></div>
+      <h3 class="sec">The Stoics</h3><div class="qlist" id="stoic-list"></div>
+      <h3 class="sec">The Seano Show</h3><div class="qlist" id="ceno-list"></div>
+      <h3 class="sec">Thich Nhat Hanh</h3><div class="qlist" id="tnh-list"></div>
+    </div>
+  </section>
+
+  <!-- SAVED -->
+  <section id="view-saved" class="hidden">
+    <div class="card">
+      <label class="big">What I've learned</label>
+      <p class="small" style="margin-top:-4px">Paste a "Where I landed" card from your conversation, or write a takeaway in your own words. Saved in this browser.</p>
+      <textarea id="new-take" placeholder="The thought: …&#10;What's true: …&#10;When it comes back: …"></textarea>
+      <div class="row"><button class="btn" id="save-take">Save</button></div>
+      <div id="saved-list" style="margin-top:18px"></div>
+    </div>
+  </section>
+
+  <div class="safety">This is a self-help tool, not therapy. If you're thinking about hurting yourself or feel unsafe, call or text <strong>988</strong> (Suicide &amp; Crisis Lifeline, US) or reach someone you trust right now.</div>
+</div>
+
+<script>
+const CLAUDE_URL = "https://claude.ai/artifact/Y3gPGfAVDniZZirexvEMyE";
+const TOUCHSTONES = ["When we are no longer able to change a situation, we are challenged to change ourselves.", "Those who have a 'why' to live, can bear with almost any 'how'.", "In some ways suffering ceases to be suffering at the moment it finds a meaning, such as the meaning of a sacrifice.", "So live as if you were living already for the second time and as if you had acted the first time as wrongly as you are about to act now!", "It did not really matter what we expected from life, but rather what life expected from us. We needed to stop asking about the meaning of life, and instead to think of ourselves as those who were being questioned by life—daily and hourly. Our answer must consist, not in talk and meditation, but in right action and in right conduct. Life ultimately means taking the responsibility to find the right answer to its problems and to fulfill the tasks which it constantly sets for each individual.", "To draw an analogy: a man's suffering is similar to the behavior of a gas. If a certain quantity of gas is pumped into an empty chamber, it will fill the chamber completely and evenly, no matter how big the chamber. Thus suffering completely fills the human soul and conscious mind, no matter whether the suffering is great or little. Therefore the \"size\" of human suffering is absolutely relative.", "The pessimist resembles a man who observes with fear and sadness that his wall calendar, from which he daily tears a sheet, grows thinner with each passing day. On the other hand, the person who attacks the problems of life actively is like a man who removes each successive leaf from his calendar and files it neatly and carefully away with its predecessors, after first having jotted down a few diary notes on the back. He can reflect with pride and joy on all the richness set down in these notes, on all the life he has already lived to the fullest. What will it matter to him if he notices that he is growing old? Has he any reason to envy the young people whom he sees, or wax nostalgic over his own lost youth? What reasons has he to envy a young person? For the possibilities that a young person has, the future which is in store for him?\n\n'No, thank you,' he will think. 'Instead of possibilities, I have realities in my past, not only the reality of work done and of love loved, but of sufferings bravely suffered. These sufferings are even the things of which I am most proud, although these are things which cannot inspire envy.'", "Man does not simply exist but always decides what his existence will be, what he will become the next moment. By the same token, every human being has the freedom to change at any instant.", "It is not freedom from conditions, but it is freedom to take a stand toward the conditions.", "For the world is in a bad state, but everything will become still worse unless each of us does his best.", "A human being is not one thing among others; things determine each other, but man is ultimately self-determining. What he becomes - within the limits of endowment and environment - he has made out of himself. In the concentration camps, for example, in this living laboratory and on this testing ground, we watched and witnessed some of our comrades behave like swine while others behaved like saints. Man has both potentialities within himself; which one is actualized depends on decisions but not on conditions.", "There were always choices to make. Every day, every hour, offered the opportunity to make a decision, a decision which determined whether you would or would not submit to those powers which threatened to rob you of your very self, your inner freedom; which determined whether or not you become the plaything to circumstance, renouncing freedom and dignity."];
+const STOICS = [
+  {t:"Of things some are in our power, and others are not.", who:"Epictetus, Enchiridion 1"},
+  {t:"Men are disturbed not by the things which happen, but by the opinions about the things.", who:"Epictetus, Enchiridion 5"},
+  {t:"Straightway then practise saying to every harsh appearance, You are an appearance, and in no manner what you appear to be.", who:"Epictetus, Enchiridion 1"},
+  {t:"There are more things, Lucilius, likely to frighten us than there are to crush us; we suffer more often in imagination than in reality.", who:"Seneca, Letters 13"},
+  {t:"Nothing, Lucilius, is ours, except time.", who:"Seneca, Letters 1"},
+  {t:"The impediment to action advances action. What stands in the way becomes the way.", who:"Marcus Aurelius, Meditations 5.20"},
+  {t:"If thou art pained by any external thing, it is not this thing that disturbs thee, but thy own judgement about it. And it is in thy power to wipe out this judgement now.", who:"Marcus Aurelius, Meditations 8.47"},
+  {t:"The best way of avenging thyself is not to become like the wrong doer.", who:"Marcus Aurelius, Meditations 6.6"}
+];
+const CENO = [
+  {t:"Now is new. You can start your day over any time, as many times as you need.", who:"Seano McFarland"},
+  {t:"You can't think yourself into right action. You act yourself into right thinking.", who:"Dr. Jason Schiffman"},
+  {t:"Play the tape forward.", who:"Damon West"},
+  {t:"Whatever you focus on grows.", who:"John Feldmann"},
+  {t:"If all my problems are of my own making, I always have a solution.", who:"Jay Mohr"},
+  {t:"No one can blow your light out without your permission.", who:"Seano McFarland"},
+  {t:"Adversity is a horrible thing to waste.", who:"Capt. Charlie Plumb"},
+  {t:"Self-discipline gives you options.", who:"Capt. Charlie Plumb"},
+  {t:"Clear is better than tough.", who:"Father Greg Boyle"},
+  {t:"You can pretend to care, but you can't pretend to show up.", who:"Dirk, interventionist"},
+  {t:"Love you, next play.", who:"Dirk, interventionist"},
+  {t:"Your mess can become your mission.", who:"Seano McFarland"},
+  {t:"First to love wins.", who:"Seano McFarland"}
+];
+const TNH = [
+  {t:"Present moment, wonderful moment.", who:"Thich Nhat Hanh"},
+  {t:"No mud, no lotus.", who:"Thich Nhat Hanh"}
+];
+
+const $ = id => document.getElementById(id);
+let intensity = "a lot";
+
+// nav
+const views = {talk:"view-talk", breathe:"view-breathe", touch:"view-touch", saved:"view-saved", spike:"view-spike"};
+function show(v){
+  for (const k in views){ $(views[k]).classList.toggle("hidden", k!==v); const nb = $("nav-"+k); if (nb) nb.classList.toggle("on", k===v); }
+  if (v==="saved") renderSaved();
+  if (v!=="spike") clearTimer();
+}
+for (const k in views){ const nb = $("nav-"+k); if (nb) nb.onclick = () => show(k); }
+
+function quoteEl(t, who){ const q=document.createElement("blockquote"); q.className="touch-q"; q.textContent="“"+t+"”"; const c=document.createElement("cite"); c.textContent=who || "Viktor E. Frankl, Man's Search for Meaning"; q.append(c); return q; }
+(function(){
+  const pool = TOUCHSTONES.filter(t=>t.length<240).map(t=>({t, who:null})).concat(STOICS, CENO.map(c=>({t:c.t, who:c.who+", The Seano Show"})), TNH);
+  const pick = pool[Math.floor(Math.random()*pool.length)];
+  const d = quoteEl(pick.t, pick.who); d.id="daily"; d.style.margin="0 0 18px"; $("daily").replaceWith(d);
+  TOUCHSTONES.forEach(t=>$("touch-list").append(quoteEl(t)));
+  STOICS.forEach(s=>$("stoic-list").append(quoteEl(s.t, s.who)));
+  CENO.forEach(c=>$("ceno-list").append(quoteEl(c.t, c.who+", The Seano Show")));
+  TNH.forEach(x=>$("tnh-list").append(quoteEl(x.t, x.who)));
+})();
+
+$("intensity").onclick = e => {
+  const b = e.target.closest(".chip"); if(!b) return;
+  [...$("intensity").children].forEach(c=>c.classList.remove("on")); b.classList.add("on"); intensity = b.dataset.v;
+};
+
+function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.append(t); setTimeout(()=>t.remove(), 3500); }
+
+// open the Claude conversation, copying the thought so it can be pasted in
+function openConversation(note){
+  const t = $("thought").value.trim();
+  const text = t ? t + (note ? "\n\n(" + note + ")" : "") : "";
+  window.open(CLAUDE_URL, "_blank", "noopener");
+  if (text && navigator.clipboard){ navigator.clipboard.writeText(text).then(()=>toast("Your thought is copied. Paste it into the conversation."), ()=>{}); }
+}
+$("begin").onclick = () => {
+  if (intensity==="overwhelming") { openSpike(true); return; }
+  openConversation();
+};
+
+// ---- Get through the spike (DBT crisis survival skills) ----
+const TIPP = [
+ {k:'Paced breathing', s:'slow the breath to slow the heart', how:`Breathe in for 4, out for 6. The longer out-breath is what tells your body it can stand down. One minute.`, timer:60, breath:true},
+ {k:'Temperature', s:'cool water calms your body fast', how:`Splash cool water on your face, or hold a cool, damp cloth over your eyes and cheeks for about 30 seconds. This triggers a reflex that slows your heart rate. Skip this one if you have a heart condition unless your doctor has OK'd it.`, timer:30},
+ {k:'Intense movement', s:'burn off the adrenaline', how:`Move hard for a few minutes: a brisk walk, stairs, jumping jacks, or dancing to one loud song. Match the energy of the feeling, then let it drain out.`, timer:180},
+ {k:'Paired muscle relaxation', s:'tense, then let go', how:`Tense one area as you breathe in and hold for 5 seconds: hands, then shoulders, face, stomach, legs. Let it go completely as you breathe out, and notice the difference.`, timer:120}
+];
+const ACCEPTS = [
+ {k:'Activities', s:'do something that takes some focus', how:`Wash the dishes, fold laundry, water plants, step outside, do a puzzle.`},
+ {k:'Contributing', s:'do one small thing for someone else', how:`Send someone a kind text, help a neighbor, do a small favor. Helping someone is one of the fastest ways out of your own head.`},
+ {k:'Comparisons', s:`remember you've gotten through hard things`, how:`Name one time you coped with something harder than this. You got through it, and you're still here.`},
+ {k:'Emotions', s:'bring in a different feeling', how:`A funny video, music that lifts you, a comforting show or book.`},
+ {k:'Pushing away', s:'put it on a shelf for now', how:`Picture writing the problem down, closing it in a box, and setting it on a high shelf. You're not ignoring it. You'll take it down later, when you're steadier.`},
+ {k:'Thoughts', s:'give your mind a different job', how:`Count backward from 100 by 7s, name every bird you can think of, read a few pages, do a crossword.`},
+ {k:'Sensations', s:'use a strong, safe sensation', how:`A warm shower, a strong mint, holding something textured, stepping into fresh air.`}
+];
+const SPIKE_STEPS = ['stop','before','tipp','mid','accepts','soothe','after'];
+let spike = {}, sTimer = null;
+function clearTimer(){ clearTimeout(sTimer); sTimer = null; }
+function openSpike(fromStart){ clearTimer(); spike = {i:0, fromStart, before:null, mid:null, after:null}; show('spike'); renderSpike(); window.scrollTo(0,0); }
+function goSpike(i){ clearTimer(); spike.i = i; renderSpike(); window.scrollTo({top:0, behavior:'smooth'}); }
+function mkBtn(label, fn, cls){ const b = document.createElement('button'); b.className = 'btn' + (cls ? ' ' + cls : ''); b.textContent = label; b.onclick = fn; return b; }
+function mkHtml(html){ const d = document.createElement('div'); d.innerHTML = html; return d; }
+function mkScale(key, onPick){
+  const w = document.createElement('div'); w.className = 'scale';
+  for (let n = 0; n <= 10; n++){ const b = document.createElement('button'); b.textContent = n; if (spike[key] === n) b.classList.add('on');
+    b.onclick = () => { spike[key] = n; [...w.children].forEach(c => c.classList.remove('on')); b.classList.add('on'); if (onPick) onPick(n); }; w.append(b); }
+  return w;
+}
+function mkTimer(sec, breath){
+  const w = document.createElement('div'); w.className = 'row';
+  const clock = document.createElement('span'); clock.className = 'clock';
+  const cue = document.createElement('span'); cue.className = 'small';
+  const fmt = s => Math.floor(s/60) + ':' + String(s%60).padStart(2,'0');
+  clock.textContent = fmt(sec);
+  const start = mkBtn('Start timer', () => {
+    clearTimer(); start.textContent = 'Restart'; const t0 = Date.now();
+    const tick = () => { const el = (Date.now()-t0)/1000, left = Math.ceil(sec - el);
+      if (left <= 0){ clock.textContent = '0:00'; cue.textContent = 'Done. Notice how your body feels now.'; sTimer = null; return; }
+      clock.textContent = fmt(left); if (breath) cue.textContent = (el % 10) < 4 ? 'Breathe in…' : '…and slowly out';
+      sTimer = setTimeout(tick, 250); };
+    tick();
+  }, 'ghost');
+  w.append(clock, start, cue); return w;
+}
+function mkChoices(list, defTimer){
+  const w = document.createElement('div'); const how = document.createElement('div');
+  list.forEach(o => {
+    const b = document.createElement('button'); b.className = 'opt';
+    const k = document.createElement('b'); k.textContent = o.k; const s = document.createElement('span'); s.className = 'small'; s.textContent = ' · ' + o.s; b.append(k, s);
+    b.onclick = () => { w.querySelectorAll('.opt').forEach(c => c.classList.remove('on')); b.classList.add('on'); clearTimer();
+      how.innerHTML = ''; const p = document.createElement('div'); p.className = 'how'; p.textContent = o.how; how.append(p, mkTimer(o.timer || defTimer, o.breath)); b.after(how); };
+    w.append(b);
+  });
+  return w;
+}
+function renderSpike(){
+  const id = SPIKE_STEPS[spike.i], body = $('spike-body'), nav = $('spike-nav'), title = $('spike-title');
+  body.innerHTML = ''; nav.innerHTML = '';
+  $('spike-step').textContent = 'Step ' + (spike.i+1) + ' of ' + SPIKE_STEPS.length;
+  const back = () => { if (spike.i > 0) nav.append(mkBtn('Back', () => goSpike(spike.i-1), 'ghost')); };
+  const next = label => nav.append(mkBtn(label, () => goSpike(spike.i+1)));
+  if (id === 'stop'){
+    title.textContent = 'Stop first';
+    body.append(mkHtml(`<p>Don't act on anything yet. No texts, no decisions, no big moves. Nothing has to be solved in the next fifteen minutes.</p><ul class='steps'><li><b>S</b>top. Freeze for a moment, right where you are.</li><li><b>T</b>ake a step back. One slow breath, longer out than in.</li><li><b>O</b>bserve. Where do you feel this in your body? What is the urge telling you to do?</li><li><b>P</b>roceed mindfully. Next, you'll calm your body down.</li></ul>`));
+    next(`I've stopped`);
+    if (spike.fromStart) nav.append(mkBtn('Skip, just talk it through ↗', () => openConversation(), 'ghost'));
+  } else if (id === 'before'){
+    title.textContent = 'How strong is it right now?';
+    body.append(mkHtml(`<p class='small'>0 is calm, 10 is the most intense it ever gets. A rough guess is fine.</p>`), mkScale('before'));
+    back(); next('Next');
+  } else if (id === 'tipp'){
+    title.textContent = 'Calm your body';
+    body.append(mkHtml(`<p>When the alarm is this loud, start with the body, not the thoughts. Pick one. These are DBT's TIPP skills.</p>`), mkChoices(TIPP, 60));
+    back(); next('Done, next');
+  } else if (id === 'mid'){
+    title.textContent = 'Check in';
+    body.append(mkHtml(`<p>How strong is it now? If it's still 7 or higher, try another body skill before moving on. Bodies take a few minutes to come down.</p>`), mkScale('mid'));
+    back(); nav.append(mkBtn('Try another body skill', () => goSpike(2), 'ghost')); next('Next');
+  } else if (id === 'accepts'){
+    title.textContent = 'Ride the wave';
+    body.append(mkHtml(`<p>Feelings rise, peak and fall, often within minutes if you don't feed them. Pick one way to get through the next ten minutes. These are DBT's ACCEPTS skills.</p>`), mkChoices(ACCEPTS, 600));
+    back(); next('Next');
+  } else if (id === 'soothe'){
+    title.textContent = 'Comfort your senses';
+    body.append(mkHtml(`<p>Optional: pick one or two, and give yourself the kindness you'd give a friend.</p><ul class='steps'><li><b>See:</b> look out a window, at the sky, or at a photo you love.</li><li><b>Hear:</b> calming music, rain sounds, or a voice you like.</li><li><b>Smell:</b> coffee, a candle, lotion, fresh air.</li><li><b>Taste:</b> a cup of tea or something warm, slowly.</li><li><b>Touch:</b> a soft blanket, a warm shower, your hand on your heart.</li></ul>`));
+    back(); next('Next');
+  } else {
+    title.textContent = 'Where are you now?';
+    const sum = document.createElement('p'); sum.className = 'small';
+    const upd = () => { if (spike.before !== null && spike.after !== null) sum.textContent = 'You went from ' + spike.before + ' to ' + spike.after + '. ' + (spike.after < spike.before ? `That's your skills working.` : `Still high is okay. Another round, or calling someone you trust, can help.`); };
+    body.append(mkHtml(`<p>How strong is it now?</p>`), mkScale('after', upd), sum, mkHtml(`<p>You got through the spike without making it worse, and that's a real skill. Accepting this moment doesn't mean approving of it. It means you stopped fighting what's already here, so you can decide what's next.</p>`));
+    upd();
+    nav.append(mkBtn('Talk it through now ↗', () => {
+      const note = 'I just used DBT crisis skills' + (spike.after !== null ? (spike.before !== null ? ', it was ' + spike.before + '/10 before' : '') + ' and is ' + spike.after + '/10 now' : '');
+      openConversation(note);
+    }));
+    nav.append(mkBtn('Another round', () => openSpike(spike.fromStart), 'ghost'));
+    nav.append(mkBtn(`I'm okay for now`, () => show('talk'), 'ghost'));
+  }
+}
+$('spike-open').onclick = () => openSpike(!!$('thought').value.trim());
+$('spike-open2').onclick = () => openSpike(false);
+
+// saved takeaways (this browser only)
+function load(){ try { return JSON.parse(localStorage.getItem("sfm-saved")||"[]"); } catch(e){ return []; } }
+function store(l){ try { localStorage.setItem("sfm-saved", JSON.stringify(l)); } catch(e){} }
+$("save-take").onclick = () => {
+  const t = $("new-take").value.trim(); if (!t) return;
+  const l = load(); l.unshift({d:new Date().toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}), text:t}); store(l);
+  $("new-take").value = ""; renderSaved();
+};
+function renderSaved(){
+  const list = load(), el = $("saved-list"); el.innerHTML = "";
+  if (!list.length){ el.innerHTML = "<p class='small'>Nothing saved yet.</p>"; return; }
+  list.forEach((x,i) => {
+    const e = document.createElement("div"); e.className="entry";
+    const d = document.createElement("div"); d.className="d"; d.textContent = x.d;
+    const b = document.createElement("div"); b.style.whiteSpace="pre-wrap"; b.textContent = x.text;
+    const del = document.createElement("button"); del.className="chip"; del.style.marginTop="8px"; del.textContent="Remove";
+    del.onclick = () => { const l = load(); l.splice(i,1); store(l); renderSaved(); };
+    e.append(d,b,del); el.append(e);
+  });
+}
+
+// breathing: in 4, out 6
+let timer = null;
+function stopBreath(){ clearTimeout(timer); timer=null; $("orb").className="orb"; $("cue").textContent="Ready when you are"; }
+$("breathe-go").onclick = () => {
+  stopBreath(); const end = Date.now()+60000; const orb = $("orb"), cue = $("cue");
+  const cycle = () => {
+    if (Date.now() >= end){ orb.className="orb"; cue.textContent="Nice. Notice how you feel now."; return; }
+    orb.style.transitionDuration="4s"; orb.className="orb in"; cue.textContent="Breathe in…";
+    timer = setTimeout(() => { orb.style.transitionDuration="6s"; orb.className="orb"; cue.textContent="…and slowly out";
+      timer = setTimeout(cycle, 6000); }, 4000);
+  };
+  cycle();
+};
+$("breathe-stop").onclick = stopBreath;
+</script>
+</body>
+</html>
