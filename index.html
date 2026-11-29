@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-title" content="Home">
-<meta name="theme-color" content="#8a3f12">
+<meta name="theme-color" content="#4f6a88">
 <style>
   :root{
     --bark:#2a1a10; --bark2:#3b2414; --amber:#f5a623; --gold:#ffcf4a;
@@ -18,47 +18,43 @@
   body{
     min-height:100vh; font-family:Georgia,"Times New Roman",serif; color:var(--cream);
     background:
-      radial-gradient(ellipse 60% 45% at 50% 12%, rgba(255,214,110,.75), rgba(245,166,35,.25) 45%, transparent 70%),
-      linear-gradient(180deg,#5a3315 0%,#8a3f12 35%,#a8480f 55%,#6e2a0c 80%,#2a1a10 100%);
+      linear-gradient(180deg,#3f5a7a 0%,#62809e 35%,#93a9ba 70%,#2a3a40 100%);
     background-attachment:fixed; overflow-x:hidden;
   }
   /* stylized forest */
   #forest{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
   /* falling leaves */
-  .leaf{position:fixed;top:-40px;font-size:22px;pointer-events:none;z-index:1;animation:fall linear infinite;opacity:.85}
-  @keyframes fall{
-    0%{transform:translate(0,-40px) rotate(0)}
-    50%{transform:translate(40px,50vh) rotate(180deg)}
-    100%{transform:translate(-20px,105vh) rotate(360deg)}
-  }
-  @media (prefers-reduced-motion:reduce){.leaf{display:none}}
+  .drop{position:fixed;top:-60px;width:1.5px;border-radius:1px;pointer-events:none;z-index:1;
+    background:linear-gradient(180deg,rgba(220,232,244,0),rgba(220,232,244,.75));animation:rain linear infinite}
+  @keyframes rain{to{transform:translate(-60px,calc(100vh + 80px))}}
+  @media (prefers-reduced-motion:reduce){.drop{display:none}}
   main{position:relative;z-index:2;max-width:960px;margin:0 auto;padding:56px 22px 40px}
   header{text-align:center;margin-bottom:40px}
-  h1{font-size:clamp(2.2rem,6vw,3.4rem);font-weight:normal;letter-spacing:.02em;text-shadow:0 2px 18px rgba(60,20,0,.6)}
-  .sub{margin-top:8px;font-style:italic;color:#ffe2a8;text-shadow:0 1px 8px rgba(40,12,0,.9)}
+  h1{font-size:clamp(2.2rem,6vw,3.4rem);font-weight:normal;letter-spacing:.02em;text-shadow:0 2px 18px rgba(20,30,50,.75)}
+  .sub{margin-top:8px;font-style:italic;color:#fff1cf;text-shadow:0 1px 8px rgba(20,30,50,.95)}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
   a.card{
     display:flex;flex-direction:column;gap:10px;text-decoration:none;color:var(--cream);
     padding:24px 22px;border-radius:16px;min-height:170px;position:relative;overflow:hidden;
     background:linear-gradient(155deg,rgba(255,255,255,.14),rgba(255,255,255,.04)),var(--c);
-    border:1px solid rgba(255,220,150,.35);
-    box-shadow:0 10px 30px rgba(40,12,0,.45);
+    border:1px solid rgba(240,232,210,.4);
+    box-shadow:0 10px 30px rgba(15,25,45,.45);
     transition:transform .2s ease,box-shadow .2s ease;
   }
-  a.card:hover,a.card:focus-visible{transform:translateY(-5px) rotate(-.5deg);box-shadow:0 16px 38px rgba(40,12,0,.6);outline:none}
-  a.card:focus-visible{border-color:var(--gold)}
+  a.card:hover,a.card:focus-visible{transform:translateY(-5px) rotate(-.5deg);box-shadow:0 16px 38px rgba(15,25,45,.6);outline:none}
+  a.card:focus-visible{border-color:#fff1cf}
   .icon{font-size:2rem}
   .name{font-size:1.35rem}
   .desc{font-size:.95rem;line-height:1.4;opacity:.9;font-family:system-ui,-apple-system,sans-serif}
-  .go{margin-top:auto;font-family:system-ui,sans-serif;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#ffe2a8}
-  .card::after{content:"🍁";position:absolute;right:-10px;bottom:-14px;font-size:80px;opacity:.13;transform:rotate(-20deg)}
-  .search{display:flex;align-items:center;gap:6px;margin:40px auto 0;max-width:640px;background:#fffaf0;border-radius:999px;padding:6px 8px 6px 20px;box-shadow:0 10px 30px rgba(40,12,0,.5);border:1px solid rgba(255,220,150,.6)}
-  .search input{flex:1;border:0;outline:0;background:transparent;font:16px system-ui,-apple-system,sans-serif;color:#2a1a10;padding:10px 0;min-width:0}
-  .search input::placeholder{color:#8a6a50}
-  .search button{border:0;background:transparent;cursor:pointer;border-radius:999px;color:#5a3315;display:flex;align-items:center;gap:6px;font:500 14px system-ui,sans-serif;padding:8px 10px}
-  .search button:hover{background:#f6e3c4}
-  .search .ai{background:#f3e2c8;padding:8px 14px}
-  .search .mic.on{background:#c2410c;color:#fff;animation:pulse 1s ease-in-out infinite}
+  .go{margin-top:auto;font-family:system-ui,sans-serif;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:#fff1cf}
+  .card::after{content:"☁";position:absolute;right:-8px;bottom:-22px;font-size:90px;opacity:.14;color:#fff}
+  .search{display:flex;align-items:center;gap:6px;margin:40px auto 0;max-width:640px;background:#fbfaf6;border-radius:999px;padding:6px 8px 6px 20px;box-shadow:0 10px 30px rgba(15,25,45,.5);border:1px solid rgba(240,232,210,.7)}
+  .search input{flex:1;border:0;outline:0;background:transparent;font:16px system-ui,-apple-system,sans-serif;color:#1e2838;padding:10px 0;min-width:0}
+  .search input::placeholder{color:#6a7486}
+  .search button{border:0;background:transparent;cursor:pointer;border-radius:999px;color:#34445e;display:flex;align-items:center;gap:6px;font:500 14px system-ui,sans-serif;padding:8px 10px}
+  .search button:hover{background:#e6ecf3}
+  .search .ai{background:#e3eaf2;padding:8px 14px}
+  .search .mic.on{background:#3f6fa8;color:#fff;animation:pulse 1s ease-in-out infinite}
   @keyframes pulse{50%{opacity:.6}}
   .search svg{width:20px;height:20px}
   footer{text-align:center;margin-top:44px;font-size:.85rem;font-style:italic;color:#ffd99a;text-shadow:0 1px 8px rgba(40,12,0,.9)}
@@ -74,37 +70,37 @@
   </header>
 
   <nav class="grid">
-    <a class="card" style="--c:#c2410c" href="https://trina-duchess.github.io/the-hours/" target="_blank" rel="noopener noreferrer">
+    <a class="card" style="--c:#3f6fa8" href="https://trina-duchess.github.io/the-hours/" target="_blank" rel="noopener noreferrer">
       <div class="icon">⏳</div><div class="name">The Hours</div>
       <div class="desc">Budget your week's time around your life goals.</div>
       <div class="go">Open ↗</div>
     </a>
-    <a class="card" style="--c:#b7791f" href="https://trina-duchess.github.io/full-measure/" target="_blank" rel="noopener noreferrer">
+    <a class="card" style="--c:#5c7a94" href="https://trina-duchess.github.io/full-measure/" target="_blank" rel="noopener noreferrer">
       <div class="icon">🥗</div><div class="name">Full Measure</div>
       <div class="desc">Log foods and see nutrients against your targets.</div>
       <div class="go">Open ↗</div>
     </a>
-    <a class="card" style="--c:#7c2d12" href="https://trina-duchess.github.io/steady-strength/" target="_blank" rel="noopener noreferrer">
+    <a class="card" style="--c:#4b5a72" href="https://trina-duchess.github.io/steady-strength/" target="_blank" rel="noopener noreferrer">
       <div class="icon">💪</div><div class="name">Steady Strength</div>
       <div class="desc">Your workout schedule and home routine.</div>
       <div class="go">Open ↗</div>
     </a>
-    <a class="card" style="--c:#8a3a2a" href="https://trina-duchess.github.io/the-company-kept/" target="_blank" rel="noopener noreferrer">
+    <a class="card" style="--c:#6b7688" href="https://trina-duchess.github.io/the-company-kept/" target="_blank" rel="noopener noreferrer">
       <div class="icon">📖</div><div class="name">The Company Kept</div>
       <div class="desc">Moments lived, and the people who were there.</div>
       <div class="go">Open ↗</div>
     </a>
-    <a class="card" style="--c:#9a1b14" href="https://trina-duchess.github.io/bears-cards/" target="_blank" rel="noopener noreferrer">
+    <a class="card" style="--c:#27426a" href="https://trina-duchess.github.io/bears-cards/" target="_blank" rel="noopener noreferrer">
       <div class="icon">🐻</div><div class="name">Chicago Bears</div>
       <div class="desc">Roster flashcards, schedule and live scores.</div>
       <div class="go">Open ↗</div>
     </a>
-    <a class="card" style="--c:#2d2853" href="https://trina-duchess.github.io/search-for-meaning/" target="_blank" rel="noopener noreferrer">
+    <a class="card" style="--c:#3d5a6c" href="https://trina-duchess.github.io/search-for-meaning/" target="_blank" rel="noopener noreferrer">
       <div class="icon">🌕</div><div class="name">Search for Meaning</div>
       <div class="desc">Work through what you can't control.</div>
       <div class="go">Open ↗</div>
     </a>
-    <a class="card" style="--c:#5b4636" href="https://github.com/" target="_blank" rel="noopener noreferrer">
+    <a class="card" style="--c:#454b55" href="https://github.com/" target="_blank" rel="noopener noreferrer">
       <div class="icon">🐙</div><div class="name">GitHub</div>
       <div class="desc">Your repos and the code behind these apps.</div>
       <div class="go">Open ↗</div>
@@ -128,57 +124,120 @@
 <script>
 (function(){
   const NS="http://www.w3.org/2000/svg", svg=document.getElementById("forest");
-  let s=11; const r=()=>((s=(s*9301+49297)%233280)/233280);
+  let s=17; const r=()=>((s=(s*9301+49297)%233280)/233280);
   const el=(t,a,p=svg)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e;};
   const defs=el("defs",{});
-
-  // stipple textures: tiny leaf dots in a lighter tone
-  function stipple(id,c1,c2,size){
+  const lin=(id,stops,x2=0,y2=1,extra={})=>{const g=el("linearGradient",Object.assign({id,x1:0,y1:0,x2,y2},extra),defs);stops.forEach(([o,c,op])=>el("stop",{offset:o,"stop-color":c,"stop-opacity":op??1},g));return g;};
+  function stipple(id,cols,size,n=70){
     const S=size*4;
     const p=el("pattern",{id,width:S,height:S,patternUnits:"userSpaceOnUse",patternTransform:`rotate(${(r()*40-20).toFixed(0)})`},defs);
-    for(let i=0;i<70;i++){
-      el("circle",{cx:(r()*S).toFixed(1),cy:(r()*S).toFixed(1),r:(0.6+r()*1.6).toFixed(1),fill:i%3?c1:c2,opacity:(0.4+r()*0.6).toFixed(2)},p);
-    }
+    for(let i=0;i<n;i++) el("circle",{cx:(r()*S).toFixed(1),cy:(r()*S).toFixed(1),r:(0.6+r()*1.5).toFixed(1),fill:cols[i%cols.length],opacity:(0.35+r()*0.6).toFixed(2)},p);
   }
-  stipple("stFar","#f6c46a","#ffe1a0",14);
-  stipple("stMid","#ffb347","#ffd27a",12);
-  stipple("stRed","#ff7a3d","#ffc06a",11);
-  stipple("stDark","#e0641e","#a63a12",10);
+  stipple("stCloud",["#ffffff","#fff4d8","#dfe6ee"],14);
+  stipple("stShade",["#9fb0c4","#c9d3de","#7d8ea4"],12);
+  stipple("stGround",["#5d7468","#3e5250","#8a9a86"],12);
+  stipple("stFir",["#3c5a58","#2a4044"],10);
+  stipple("stPath",["#e8e0c8","#8a8676"],10);
 
-  // light-from-above shading for domes
-  function shade(id,top,bottom){
-    const g=el("radialGradient",{id,cx:"50%",cy:"15%",r:"85%"},defs);
-    el("stop",{offset:"0%","stop-color":top},g);
-    el("stop",{offset:"100%","stop-color":bottom},g);
-  }
-  shade("gFar","#e89a48","#8a3c14");
-  shade("gMid","#e8701e","#4e1c0a");
-  shade("gRed","#c8381a","#300e06");
-  shade("gDark","#3a1a0c","#0e0604");
+  // per-billow light: bright cap at upper left, slate shadow beneath
+  const bl=el("radialGradient",{id:"billow",cx:"42%",cy:"26%",r:"72%"},defs);
+  el("stop",{offset:"0","stop-color":"#ffffff","stop-opacity":.55},bl);
+  el("stop",{offset:".5","stop-color":"#ffffff","stop-opacity":0},bl);
+  el("stop",{offset:"1","stop-color":"#26324a","stop-opacity":.35},bl);
 
-  // dome canopy: rounded top, softly curved base, scalloped rim of leaf clusters
-  function dome(x,y,w,h,base,tex,op,flat){
-    const g=el("g",{opacity:op});
-    const d=`M${x-w},${y} C${x-w},${y-h*1.33} ${x+w},${y-h*1.33} ${x+w},${y} Q${x},${flat?y:y+h*0.22} ${x-w},${y}Z`;
-    el("path",{d,fill:`url(#${base})`},g);
-    const n=Math.max(7,Math.round(w/14));
-    for(let i=0;i<=n;i++){
-      const a=Math.PI*i/n, rr=w*(0.1+r()*0.06);
-      if(Math.sin(a)<0.45) continue;
-      el("circle",{cx:x-Math.cos(a)*w*0.92,cy:y-Math.sin(a)*h*0.95+rr*0.4,r:rr,fill:`url(#${base})`},g);
-    }
-    // inner cluster domes
-    for(let i=0;i<3;i++){
-      const cx=x+(r()-0.5)*w*0.9, cy=y-h*(0.25+r()*0.4), cw=w*(0.28+r()*0.15);
-      el("path",{d:`M${cx-cw},${cy} C${cx-cw},${cy-cw*1.1} ${cx+cw},${cy-cw*1.1} ${cx+cw},${cy}Z`,fill:`url(#${base})`,opacity:.9},g);
-    }
-    el("path",{d,fill:`url(#${tex})`,opacity:base==="gDark"?.4:.7},g);
-    return g;
+  // sky
+  lin("gSky",[["0","#3f5a7a"],[".45","#62809e"],[".78","#93a9ba"],["1","#bccbd2"]]);
+  el("rect",{x:0,y:0,width:1600,height:1000,fill:"url(#gSky)"});
+  // high wisps
+  for(let i=0;i<9;i++){
+    const x=r()*1600, y=40+r()*360, w=120+r()*220;
+    el("path",{d:`M${x},${y} q${w*0.5},${-14-r()*10} ${w},${-4}`,stroke:"#eef6ff","stroke-width":2+r()*3,fill:"none",opacity:.35,"stroke-linecap":"round"});
   }
-  function trunk(x,y1,y2,wd,color,op){
-    el("rect",{x:x-wd/2,y:y2,width:wd,height:y1-y2,fill:color,opacity:op});
+
+  // cumulus bank: one soft mass of big billows, lit edges give it shape
+  let cid=0;
+  function cloud(cx,base,w,h,top,mid,bot,op=1){
+    const id="c"+(cid++);
+    lin(id,[["0",top],[".55",mid],["1",bot]],0,1,{gradientUnits:"userSpaceOnUse",x1:0,y1:base-h,x2:0,y2:base});
+    const cp=el("clipPath",{id:id+"k"},defs);
+    el("rect",{x:cx-w-300,y:base-h-300,width:2*w+600,height:h+300},cp);
+    const g=el("g",{"clip-path":`url(#${id}k)`,opacity:op});
+    const circles=[];
+    const rows=Math.max(2,Math.round(h/70));
+    for(let k=rows-1;k>=0;k--){
+      const t=k/rows, half=w*(1-Math.pow(t,1.4))*(0.9+r()*0.15);
+      const y=base-h*t-h*0.08;
+      let x=cx-half+(r()-0.5)*20;
+      while(x<cx+half){
+        const rr=(h/rows)*(0.9+r()*0.6)*(1-t*0.25);
+        circles.push([x+(r()-0.5)*16,y-rr*0.35+(r()-0.5)*12,rr]);
+        x+=rr*(1.3+r()*0.5);
+      }
+    }
+    const low=circles.filter(c=>c[1]>base-h*0.5);
+    const minx=Math.min(...low.map(c=>c[0]-c[2]*0.6)), maxx=Math.max(...low.map(c=>c[0]+c[2]*0.6));
+    const body=el("g",{fill:`url(#${id})`},g);
+    el("rect",{x:minx.toFixed(0),y:(base-h*0.32).toFixed(0),width:(maxx-minx).toFixed(0),height:(h*0.4).toFixed(0)},body);
+    circles.forEach(([x,y,rr])=>el("circle",{cx:x.toFixed(0),cy:y.toFixed(0),r:rr.toFixed(0)},body));
+    // lit rims on the upper-left of each billow
+    const inside=(px,py,skip)=>circles.some((c,j)=>j!==skip&&Math.hypot(px-c[0],py-c[1])<c[2]*0.98);
+    circles.forEach(([x,y,rr],idx)=>{
+      const am=Math.PI*1.35; if(inside(x+Math.cos(am)*rr,y+Math.sin(am)*rr,idx)) return;
+      const a1=Math.PI*1.08, a2=Math.PI*1.62, rad=rr*0.94;
+      const x1=x+Math.cos(a1)*rad, y1=y+Math.sin(a1)*rad, x2=x+Math.cos(a2)*rad, y2=y+Math.sin(a2)*rad;
+      el("path",{d:`M${x1.toFixed(0)},${y1.toFixed(0)} A${rad.toFixed(0)},${rad.toFixed(0)} 0 0 1 ${x2.toFixed(0)},${y2.toFixed(0)}`,stroke:top,"stroke-width":Math.max(2,rr*0.07).toFixed(1),fill:"none",opacity:.7,"stroke-linecap":"round"},g);
+    });
+    const tex=el("g",{fill:"url(#stCloud)",opacity:.22},g);
+    circles.forEach(([x,y,rr])=>el("circle",{cx:x.toFixed(0),cy:y.toFixed(0),r:rr.toFixed(0)},tex));
   }
-  // bare fan-branched tree
+
+  // lit upper clouds (golden cream tops)
+  cloud(250,250,330,190,"#fff3cf","#d9d2c0","#7d8596");
+  cloud(1240,330,250,190,"#fff2cc","#d8d3c6","#7f899b");
+  cloud(760,330,270,230,"#fbefd0","#c9c6bf","#6c7486");
+  cloud(1480,470,200,200,"#f6efdc","#b3b5ba","#5c6880");
+  // rain veil under the left storm cloud
+  lin("gRain",[["0","#55627a",.55],["1","#55627a",0]]);
+  el("path",{d:"M300,650 L600,650 L640,860 L330,860Z",fill:"url(#gRain)"});
+  for(let i=0;i<26;i++){const x=320+i*12+(r()-0.5)*6;el("line",{x1:x,y1:655,x2:x+10,y2:850,stroke:"#a9b6c8","stroke-width":1,opacity:.25});}
+  // big storm bank across the middle
+  cloud(600,660,620,280,"#efe8d6","#9fa5b0","#3c465a");
+  cloud(1280,690,380,240,"#ebe5d6","#979eab","#3a4458");
+  // small sunlit puffs near the horizon
+  cloud(1300,815,170,48,"#fff6dc","#f0e6cc","#b8b6ac",.95);
+  cloud(1560,812,120,40,"#fff6dc","#efe6cc","#b8b6ac",.95);
+
+  // mountains: far blue ridge, then nearer darker ridge with flat-topped buttes
+  const ridge=(pts,fill,op)=>el("path",{d:"M0,1000 L"+pts.map(p=>p.join(",")).join(" L")+" L1600,1000Z",fill,opacity:op});
+  ridge([[0,818],[90,806],[180,800],[260,804],[330,792],[420,800],[520,808],[640,802],[760,812],[900,816],[1040,812],[1180,818],[1320,810],[1440,814],[1600,808]],"#6b7f98",.9);
+  ridge([[0,832],[60,814],[120,808],[180,810],[230,826],[330,836],[430,830],[520,822],[600,816],[640,804],[680,803],[700,814],[780,828],[900,840],[1020,846],[1200,852],[1400,850],[1600,846]],"#34445a",1);
+
+  // evergreen spires along the horizon
+  function fir(x,base,h,wd,fill){
+    const tiers=Math.max(3,Math.round(h/14));
+    let d=`M${x},${base-h}`;
+    for(let i=1;i<=tiers;i++){const y=base-h+h*i/tiers, ww=wd*(i/tiers);d+=` L${x+ww},${y} L${x+ww*0.45},${y-2}`;}
+    d+=` L${x+wd*0.15},${base} L${x-wd*0.15},${base}`;
+    for(let i=tiers;i>=1;i--){const y=base-h+h*i/tiers, ww=wd*(i/tiers);d+=` L${x-ww*0.45},${y-2} L${x-ww},${y}`;}
+    el("path",{d:d+"Z",fill});
+  }
+  for(let x=-10;x<1620;x+=14+r()*22){
+    const h=26+r()*70; fir(x,872,h,8+h*0.16,r()<.5?"#18232a":"#1e2c30");
+  }
+  // round leafy shrubs between firs (deciduous, now dark)
+  for(let i=0;i<10;i++){const x=r()*1600,w=30+r()*40;el("path",{d:`M${x-w},872 C${x-w},${872-w*1.1} ${x+w},${872-w*1.1} ${x+w},872Z`,fill:"#202c30"});}
+
+  // ground and path
+  const GROUND=880;
+  lin("gGround",[["0","#2c3a3c"],["1","#111a1e"]]);
+  el("rect",{x:0,y:GROUND-12,width:1600,height:132,fill:"url(#gGround)"});
+  el("rect",{x:0,y:GROUND-12,width:1600,height:132,fill:"url(#stGround)",opacity:.45});
+  lin("gPath",[["0","#c9c4b2"],["1","#6a6a62"]]);
+  const path=`M792,${GROUND-12} C784,${GROUND+20} 760,${GROUND+50} 700,1000 L900,1000 C840,${GROUND+50} 816,${GROUND+20} 808,${GROUND-12}Z`;
+  el("path",{d:path,fill:"url(#gPath)"});
+  el("path",{d:path,fill:"url(#stPath)",opacity:.45});
+
+  // bare deciduous trees, pale against the dark
   function bare(x,y,len,ang,depth,wd,color){
     const x2=x+Math.cos(ang)*len, y2=y-Math.sin(ang)*len;
     el("line",{x1:x,y1:y,x2,y2,stroke:color,"stroke-width":wd,"stroke-linecap":"round"});
@@ -189,49 +248,29 @@
       bare(x2,y2,len*(0.68+r()*0.12),na,depth-1,wd*0.62,color);
     }
   }
+  bare(560,GROUND,120,Math.PI/2,5,8,"#e6ebee");
+  bare(1050,GROUND,105,Math.PI/2+0.05,5,7,"#e6ebee");
+  bare(40,GROUND,90,Math.PI/2-0.05,4,6,"#e6ebee");
 
-  const GROUND=880;
-  // back layer: tall narrow pale domes with thin trunks
-  for(let i=0;i<11;i++){
-    const x=40+i*150+(r()-0.5)*60, h=140+r()*90, w=55+r()*35, y=300+r()*180;
-    trunk(x,GROUND,y,4,"#f3d9a8",.35);
-    dome(x,y,w,h,"gFar","stFar",.5);
+  // front dark evergreen mounds sitting on the ground
+  function mound(x,y,w,h){
+    const d=`M${x-w},${y} C${x-w},${y-h*1.33} ${x+w},${y-h*1.33} ${x+w},${y}Z`;
+    lin("gm"+x,[["0","#2e4446"],["1","#0e1619"]]);
+    el("path",{d,fill:`url(#gm${x})`});
+    const n=Math.round(w/14);
+    for(let i=0;i<=n;i++){const a=Math.PI*i/n, rr=w*(0.09+r()*0.05); if(Math.sin(a)<0.45)continue;
+      el("circle",{cx:x-Math.cos(a)*w*0.92,cy:y-Math.sin(a)*h*0.95+rr*0.4,r:rr,fill:`url(#gm${x})`});}
+    el("path",{d,fill:"url(#stFir)",opacity:.45});
   }
-  // middle layer: big rust domes
-  const mids=[[180,640,190,200],[520,600,230,240],[1080,610,240,250],[1420,650,200,210],[820,700,170,170]];
-  mids.forEach(([x,y,w,h],i)=>dome(x,y,w,h,i%2?"gRed":"gMid",i%2?"stRed":"stMid",.95));
-  // tall pale trunks piercing through
-  [90,330,700,960,1240,1520,1330,440].forEach(x=>{
-    const top=40+r()*160;
-    trunk(x,GROUND,top,5+r()*4,"#fbe7c0",.85);
-    bare(x,top+40,40,Math.PI/2,3,3,"#fbe7c0");
-  });
-  // ground band with perspective lines
-  // ground: earthy band with leaf-litter speckle
-  const gg=el("linearGradient",{id:"gGround",x1:0,y1:0,x2:0,y2:1},defs);
-  el("stop",{offset:"0%","stop-color":"#4a1e0a"},gg);
-  el("stop",{offset:"100%","stop-color":"#1a0904"},gg);
-  const pg=el("linearGradient",{id:"gPath",x1:0,y1:0,x2:0,y2:1},defs);
-  el("stop",{offset:"0%","stop-color":"#e0a056"},pg);
-  el("stop",{offset:"100%","stop-color":"#8a4a1c"},pg);
-  stipple("stGround","#c2541a","#7a2e0e",12);
-  stipple("stPath","#f2c27a","#6e3412",10);
-  el("rect",{x:0,y:GROUND-12,width:1600,height:132,fill:"url(#gGround)"});
-  el("rect",{x:0,y:GROUND-12,width:1600,height:132,fill:"url(#stGround)",opacity:.6});
-  // winding path from the horizon to the bottom center
-  const path=`M792,${GROUND-12} C784,${GROUND+20} 760,${GROUND+50} 700,1000 L900,1000 C840,${GROUND+50} 816,${GROUND+20} 808,${GROUND-12}Z`;
-  el("path",{d:path,fill:"url(#gPath)"});
-  el("path",{d:path,fill:"url(#stPath)",opacity:.5});
-  // front layer: dark silhouette domes and pale bare trees
-  dome(250,872,210,190,"gDark","stDark",1,true);
-  dome(1360,872,220,200,"gDark","stDark",1,true);
-  
-  
-  bare(560,GROUND,120,Math.PI/2,5,8,"#fbe7c0");
-  bare(1050,GROUND,105,Math.PI/2+0.05,5,7,"#fbe7c0");
-  bare(40,GROUND,90,Math.PI/2-0.05,4,6,"#fbe7c0");
+  mound(240,872,190,150);
+  mound(1330,872,180,140);
+
+  // tall evergreen spires at the edges
+  fir(1560,880,560,70,"#142026"); fir(1500,880,360,50,"#1a2a30");
+  fir(-20,880,420,60,"#142026");
+
   // soft veil so the cards stay easy to read
-  el("rect",{x:0,y:0,width:1600,height:1000,fill:"#2a1206",opacity:.18});
+  el("rect",{x:0,y:0,width:1600,height:1000,fill:"#1a2638",opacity:.14});
 })();
 (function(){
   const form=document.getElementById("search"), q=document.getElementById("q"), udm=document.getElementById("udm");
@@ -272,15 +311,16 @@
     try{rec.start();}catch(e){reset();say("Voice error — try again");}
   });
 })();
-  const leaves=["🍁","🍂","🍁","🍂","🍃"];
-  for(let i=0;i<14;i++){
-    const l=document.createElement("div");
-    l.className="leaf"; l.textContent=leaves[i%leaves.length];
-    l.style.left=Math.random()*100+"vw";
-    l.style.fontSize=(16+Math.random()*16)+"px";
-    l.style.animationDuration=(9+Math.random()*10)+"s";
-    l.style.animationDelay=(-Math.random()*18)+"s";
-    document.body.appendChild(l);
+  for(let i=0;i<70;i++){
+    const d=document.createElement("div");
+    d.className="drop";
+    d.style.left=(Math.random()*105)+"vw";
+    d.style.height=(14+Math.random()*18)+"px";
+    d.style.transform="rotate(8deg)";
+    d.style.opacity=(0.35+Math.random()*0.5).toFixed(2);
+    d.style.animationDuration=(0.8+Math.random()*0.6).toFixed(2)+"s";
+    d.style.animationDelay=(-Math.random()*2).toFixed(2)+"s";
+    document.body.appendChild(d);
   }
 </script>
 </body>
