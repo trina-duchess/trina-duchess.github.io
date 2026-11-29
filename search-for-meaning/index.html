@@ -155,7 +155,8 @@
   <section id="view-saved" class="hidden">
     <div class="card">
       <label class="big">What I've learned</label>
-      <p class="small" style="margin-top:-4px">Paste a "Where I landed" card from your conversation, or write a takeaway in your own words. Saved in this browser.</p>
+      <p class="small" style="margin-top:-4px">Paste a "Where I landed" card from your conversation, or write a takeaway in your own words.</p>
+      <p class="small" id="sync-status" style="margin:-4px 0 12px;color:var(--clay)"></p>
       <textarea id="new-take" placeholder="The thought: …&#10;What's true: …&#10;When it comes back: …"></textarea>
       <div class="row"><button class="btn" id="save-take">Save</button></div>
       <div id="saved-list" style="margin-top:18px"></div>
@@ -344,26 +345,90 @@ function renderSpike(){
 $('spike-open').onclick = () => openSpike(!!$('thought').value.trim());
 $('spike-open2').onclick = () => openSpike(false);
 
-// saved takeaways (this browser only)
-function load(){ try { return JSON.parse(localStorage.getItem("sfm-saved")||"[]"); } catch(e){ return []; } }
-function store(l){ try { localStorage.setItem("sfm-saved", JSON.stringify(l)); } catch(e){} }
+// ---- saved takeaways, synced through The Company Kept's private data repo ----
+// Uses the sync settings The Company Kept already saved on this device (same site),
+// and keeps takeaways in their own file, search-for-meaning.json, in that repo.
+const KEY = "sfm-saved", FILE = "search-for-meaning.json";
+const nowISO = () => new Date().toISOString();
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+function loadDb(){
+  let raw; try { raw = JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){ raw = null; }
+  if (Array.isArray(raw)) raw = { items: raw.map(x => ({ id:newId(), d:x.d, text:x.text, createdAt:nowISO() })), deleted:{} }; // older format
+  return raw && raw.items ? raw : { items:[], deleted:{} };
+}
+let sdb = loadDb();
+function storeDb(){ try { localStorage.setItem(KEY, JSON.stringify(sdb)); } catch(e){} }
+function syncCfg(){ try { return JSON.parse(localStorage.getItem("companyKept.sync")) || {}; } catch(e){ return {}; } }
+const syncOn = () => { const c = syncCfg(); return !!(c.owner && c.repo && c.token); };
+function setSync(text){ const s = $("sync-status"); if (s) s.textContent = text; }
+const b64enc = str => { const bytes = new TextEncoder().encode(str); let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(bin); };
+const b64dec = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
+const ghUrl = c => `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${FILE}`;
+const ghHeaders = c => ({ Authorization: 'Bearer ' + c.token, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' });
+async function ghGet(c){
+  const r = await fetch(ghUrl(c) + '?t=' + Date.now(), { headers: ghHeaders(c), cache: 'no-store' });
+  if (r.status === 404) return null;
+  if (r.status === 401) throw new Error('Token was rejected. It may be expired; update it in The Company Kept.');
+  if (!r.ok) throw new Error('GitHub error ' + r.status);
+  const j = await r.json(); return { data: JSON.parse(b64dec(j.content)), sha: j.sha };
+}
+async function ghPut(c, data, sha){
+  const body = { message: 'Search for Meaning sync from ' + (/iPhone|iPad|Android/.test(navigator.userAgent) ? 'phone' : 'computer'), content: b64enc(JSON.stringify(data, null, 1)) };
+  if (sha) body.sha = sha;
+  const r = await fetch(ghUrl(c), { method: 'PUT', headers: { ...ghHeaders(c), 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (r.status === 409 || r.status === 422) return { conflict: true };
+  if (r.status === 401) throw new Error('Token was rejected. It may be expired; update it in The Company Kept.');
+  if (!r.ok) throw new Error('GitHub error ' + r.status);
+  return { ok: true };
+}
+function mergeDb(a, b){
+  const deleted = { ...(a.deleted || {}) };
+  for (const [k, v] of Object.entries(b.deleted || {})) if (!deleted[k] || v > deleted[k]) deleted[k] = v;
+  const m = new Map();
+  for (const it of [...(a.items || []), ...(b.items || [])]) { const cur = m.get(it.id); if (!cur || (it.updatedAt || it.createdAt || '') > (cur.updatedAt || cur.createdAt || '')) m.set(it.id, it); }
+  const items = [...m.values()].filter(it => !deleted[it.id]).sort((p, q) => (q.createdAt || '').localeCompare(p.createdAt || ''));
+  return { version: 1, items, deleted };
+}
+let syncing = false, again = false;
+async function syncNow(){
+  if (!syncOn()) { setSync("Saved on this device only. Connect sync in The Company Kept to share takeaways between your phone and laptop."); return; }
+  if (syncing) { again = true; return; }
+  syncing = true; setSync("Syncing…");
+  const c = syncCfg();
+  try {
+    for (let attempt = 0; attempt < 4; attempt++){
+      const remote = await ghGet(c);
+      const merged = mergeDb(sdb, remote ? remote.data : {});
+      const changed = JSON.stringify(merged) !== JSON.stringify(sdb);
+      sdb = merged; storeDb(); if (changed && !$("view-saved").classList.contains("hidden")) drawSaved();
+      if (remote && JSON.stringify(mergeDb(remote.data, {})) === JSON.stringify(merged)) break;
+      const res = await ghPut(c, merged, remote && remote.sha);
+      if (res.ok) break;
+      if (attempt === 3) throw new Error('Kept colliding with another device. Try again.');
+    }
+    setSync("Synced " + new Date().toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }));
+  } catch(e){ setSync("Sync failed: " + (e.message || e)); }
+  finally { syncing = false; if (again) { again = false; syncNow(); } }
+}
 $("save-take").onclick = () => {
   const t = $("new-take").value.trim(); if (!t) return;
-  const l = load(); l.unshift({d:new Date().toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}), text:t}); store(l);
-  $("new-take").value = ""; renderSaved();
+  sdb.items.unshift({ id:newId(), d:new Date().toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}), text:t, createdAt:nowISO() });
+  storeDb(); $("new-take").value = ""; drawSaved(); syncNow();
 };
-function renderSaved(){
-  const list = load(), el = $("saved-list"); el.innerHTML = "";
-  if (!list.length){ el.innerHTML = "<p class='small'>Nothing saved yet.</p>"; return; }
-  list.forEach((x,i) => {
+function renderSaved(){ drawSaved(); syncNow(); }
+function drawSaved(){
+  const el = $("saved-list"); el.innerHTML = "";
+  if (!sdb.items.length){ el.innerHTML = "<p class='small'>Nothing saved yet.</p>"; return; }
+  sdb.items.forEach(x => {
     const e = document.createElement("div"); e.className="entry";
     const d = document.createElement("div"); d.className="d"; d.textContent = x.d;
     const b = document.createElement("div"); b.style.whiteSpace="pre-wrap"; b.textContent = x.text;
     const del = document.createElement("button"); del.className="chip"; del.style.marginTop="8px"; del.textContent="Remove";
-    del.onclick = () => { const l = load(); l.splice(i,1); store(l); renderSaved(); };
+    del.onclick = () => { sdb.deleted[x.id] = nowISO(); sdb.items = sdb.items.filter(i => i.id !== x.id); storeDb(); drawSaved(); syncNow(); };
     e.append(d,b,del); el.append(e);
   });
 }
+syncNow();
 
 // breathing: in 4, out 6
 let timer = null;
