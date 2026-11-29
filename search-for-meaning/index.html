@@ -412,6 +412,15 @@ async function syncNow(){
 }
 $("save-take").onclick = () => {
   const t = $("new-take").value.trim(); if (!t) return;
+  if (t.startsWith("SFM-EXPORT:")) { // takeaways copied from the Claude version
+    let list = []; try { list = JSON.parse(t.slice(11)); } catch(e){ setSync("That paste didn't come through whole. Copy it again from the Claude version."); return; }
+    const have = new Set(sdb.items.map(i => i.text.trim()));
+    let added = 0;
+    list.slice().reverse().forEach(x => { const text = String(x.text || "").trim(); if (!text || have.has(text)) return;
+      const when = Date.parse(x.d); sdb.items.push({ id:newId(), d:x.d || "", text, createdAt: isNaN(when) ? nowISO() : new Date(when).toISOString() }); have.add(text); added++; });
+    sdb.items.sort((p, q) => (q.createdAt || '').localeCompare(p.createdAt || ''));
+    storeDb(); $("new-take").value = ""; drawSaved(); setSync("Moved " + added + " takeaway" + (added === 1 ? "" : "s") + " over."); syncNow(); return;
+  }
   sdb.items.unshift({ id:newId(), d:new Date().toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}), text:t, createdAt:nowISO() });
   storeDb(); $("new-take").value = ""; drawSaved(); syncNow();
 };
