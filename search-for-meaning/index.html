@@ -62,7 +62,22 @@
   .scale button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(7,10,20,.35);color:var(--ink);font:inherit;cursor:pointer}
   .scale button.on{background:var(--sage);border-color:var(--sage);color:#fff}
   ul.steps{padding-left:20px} ul.steps li{margin:6px 0}
-  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--sage-soft);border:1px solid var(--sage);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9}
+  .msgs{display:flex;flex-direction:column;gap:14px;margin:18px 0}
+  .m{padding:14px 16px;border-radius:14px;max-width:92%;white-space:pre-wrap}
+  .m.you{align-self:flex-end;background:var(--sage-soft);border:1px solid var(--line)}
+  .m.guide{align-self:flex-start;background:var(--card);border:1px solid var(--line)}
+  .m .who{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;white-space:normal}
+  .composer{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(rgba(6,8,15,0),#06080f 22%);padding:22px 18px 16px;z-index:5}
+  .composer .inner{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:flex-end}
+  .composer textarea{min-height:52px;max-height:160px}
+  .landed{background:var(--clay-soft);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:8px;white-space:pre-wrap}
+  .landed h3{font-family:Fraunces,Georgia,serif;margin:0 0 6px;font-size:19px;color:var(--clay)}
+  .err{color:var(--clay);font-size:14px;margin-top:8px}
+  input.key{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;background:rgba(7,10,20,.55);color:var(--ink)}
+  ol.setup{padding-left:20px;font-size:14px;color:var(--muted)} ol.setup li{margin:6px 0}
+  a{color:var(--sage)}
+  body.chatting .wrap{padding-bottom:140px}
+  .toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--sage-soft);border:1px solid var(--sage);color:var(--ink);padding:10px 16px;border-radius:12px;font-size:14px;z-index:9}
 </style>
 </head>
 <body>
@@ -81,7 +96,7 @@
   <!-- TALK -->
   <section id="view-talk">
     <blockquote id="daily" class="touch-q" style="margin:0 0 18px"></blockquote>
-    <div class="card">
+    <div class="card" id="start">
       <label class="big" for="thought">What's the thought that won't let go?</label>
       <textarea id="thought" placeholder="e.g. I keep imagining the layoffs will hit our team and I can't stop running the worst case…"></textarea>
       <div class="small" style="margin-top:12px">How strong is it right now?</div>
@@ -91,10 +106,10 @@
         <button class="chip" data-v="overwhelming">Overwhelming</button>
       </div>
       <div class="row">
-        <button class="btn" id="begin">Talk it through ↗</button>
+        <button class="btn" id="begin">Talk it through</button>
         <button class="btn ghost" id="spike-open">Get through the spike first</button>
       </div>
-      <p class="note">The conversation runs on Claude, so it opens in a new tab. Your thought is copied as you go; just paste it in.</p>
+      <p class="note" id="key-note"></p>
       <details style="margin-top:16px">
         <summary>What this draws on</summary>
         <ul>
@@ -109,6 +124,32 @@
           <li>Thich Nhat Hanh: the present moment, holding painful feelings with care, "no mud, no lotus", watering seeds, deep listening</li>
         </ul>
       </details>
+    </div>
+
+    <div id="convo" class="hidden">
+      <div class="msgs" id="msgs"></div>
+      <div id="landed-box"></div>
+      <div class="row" id="convo-actions">
+        <button class="btn clay" id="land">Where I landed</button>
+        <button class="btn ghost" id="restart">New thought</button>
+      </div>
+      <div class="err" id="err"></div>
+    </div>
+  </section>
+
+  <!-- CONNECT CLAUDE -->
+  <section id="view-key" class="hidden">
+    <div class="card">
+      <label class="big">Connect Claude</label>
+      <p class="small" style="margin-top:-4px">The conversation uses your own Claude API key, so it can run right here. The key is stored only on this device, the same way The Company Kept keeps its GitHub token. Do this once on your laptop and once on your phone.</p>
+      <ol class="setup">
+        <li>Go to <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> and sign in (it's separate from your Claude subscription).</li>
+        <li>Under Billing, add a little credit. A conversation here costs about a few cents. Setting a monthly spend limit is a good idea.</li>
+        <li>Under API Keys, create a key named "Search for Meaning", copy it, and paste it below.</li>
+      </ol>
+      <input class="key" type="password" id="key-input" placeholder="sk-ant-…" autocomplete="off">
+      <div class="row"><button class="btn" id="key-save">Save key</button><button class="btn ghost" id="key-remove">Remove key</button><button class="btn ghost" id="key-back">Back</button></div>
+      <p class="small" id="key-msg"></p>
     </div>
   </section>
 
@@ -163,11 +204,18 @@
     </div>
   </section>
 
+  <p class="small" style="margin-top:22px"><a href="#" id="key-link">Claude connection settings</a></p>
   <div class="safety">This is a self-help tool, not therapy. If you're thinking about hurting yourself or feel unsafe, call or text <strong>988</strong> (Suicide &amp; Crisis Lifeline, US) or reach someone you trust right now.</div>
 </div>
 
+<div class="composer hidden" id="composer">
+  <div class="inner">
+    <textarea id="reply" placeholder="Write back…"></textarea>
+    <button class="btn" id="send">Send</button>
+  </div>
+</div>
+
 <script>
-const CLAUDE_URL = "https://claude.ai/artifact/Y3gPGfAVDniZZirexvEMyE";
 const TOUCHSTONES = ["When we are no longer able to change a situation, we are challenged to change ourselves.", "Those who have a 'why' to live, can bear with almost any 'how'.", "In some ways suffering ceases to be suffering at the moment it finds a meaning, such as the meaning of a sacrifice.", "So live as if you were living already for the second time and as if you had acted the first time as wrongly as you are about to act now!", "It did not really matter what we expected from life, but rather what life expected from us. We needed to stop asking about the meaning of life, and instead to think of ourselves as those who were being questioned by life—daily and hourly. Our answer must consist, not in talk and meditation, but in right action and in right conduct. Life ultimately means taking the responsibility to find the right answer to its problems and to fulfill the tasks which it constantly sets for each individual.", "To draw an analogy: a man's suffering is similar to the behavior of a gas. If a certain quantity of gas is pumped into an empty chamber, it will fill the chamber completely and evenly, no matter how big the chamber. Thus suffering completely fills the human soul and conscious mind, no matter whether the suffering is great or little. Therefore the \"size\" of human suffering is absolutely relative.", "The pessimist resembles a man who observes with fear and sadness that his wall calendar, from which he daily tears a sheet, grows thinner with each passing day. On the other hand, the person who attacks the problems of life actively is like a man who removes each successive leaf from his calendar and files it neatly and carefully away with its predecessors, after first having jotted down a few diary notes on the back. He can reflect with pride and joy on all the richness set down in these notes, on all the life he has already lived to the fullest. What will it matter to him if he notices that he is growing old? Has he any reason to envy the young people whom he sees, or wax nostalgic over his own lost youth? What reasons has he to envy a young person? For the possibilities that a young person has, the future which is in store for him?\n\n'No, thank you,' he will think. 'Instead of possibilities, I have realities in my past, not only the reality of work done and of love loved, but of sufferings bravely suffered. These sufferings are even the things of which I am most proud, although these are things which cannot inspire envy.'", "Man does not simply exist but always decides what his existence will be, what he will become the next moment. By the same token, every human being has the freedom to change at any instant.", "It is not freedom from conditions, but it is freedom to take a stand toward the conditions.", "For the world is in a bad state, but everything will become still worse unless each of us does his best.", "A human being is not one thing among others; things determine each other, but man is ultimately self-determining. What he becomes - within the limits of endowment and environment - he has made out of himself. In the concentration camps, for example, in this living laboratory and on this testing ground, we watched and witnessed some of our comrades behave like swine while others behaved like saints. Man has both potentialities within himself; which one is actualized depends on decisions but not on conditions.", "There were always choices to make. Every day, every hour, offered the opportunity to make a decision, a decision which determined whether you would or would not submit to those powers which threatened to rob you of your very self, your inner freedom; which determined whether or not you become the plaything to circumstance, renouncing freedom and dignity."];
 const STOICS = [
   {t:"Of things some are in our power, and others are not.", who:"Epictetus, Enchiridion 1"},
@@ -199,15 +247,75 @@ const TNH = [
   {t:"No mud, no lotus.", who:"Thich Nhat Hanh"}
 ];
 
+const SYSTEM = `You are "Trina's Search for Meaning", a warm, grounded guide helping one person work through an anxious or overwhelming thought about circumstances outside their control. You draw only on credible, evidence-based sources: cognitive therapy (Beck, Burns: thinking traps like catastrophizing, fortune-telling, mind-reading, "should" statements; Socratic questioning; examining evidence; realistic alternatives), Bessel van der Kolk's body-first approach (the body's alarm, interoception, breath with a longer exhale, grounding through the senses and movement, that insight comes easier once the body feels safe), ACT (cognitive defusion: "I'm having the thought that…", acceptance, the dichotomy between what's in vs. out of your control, choosing a small values-based action), DBT distress tolerance (radical acceptance, riding out the wave), Viktor Frankl's logotherapy from Man's Search for Meaning (when a situation can't be changed, we are still free to choose our attitude toward it; meaning can be found through creating or doing something, through love and connection with someone or something, and through the stance we take toward unavoidable suffering; a "why" helps a person bear almost any "how"; paradoxical intention, where the person humorously wishes for the very thing they fear to break the anticipatory-anxiety loop; dereflection, turning attention away from the self and the worry toward a person or task that matters), and Kristin Neff's self-compassion.
+
+How to respond:
+- Be conversational and human, like a wise friend trained in these methods. No lecturing, no lists of ten techniques.
+- Keep each reply short: 60–140 words. Use plain prose; at most a couple of short lines set apart if useful. No markdown symbols.
+- First reply: briefly reflect what you heard (so they feel understood), name gently what might be happening (e.g. the mind fortune-telling the worst case), and if intensity is high, offer one body-settling step before any reasoning. End with ONE open question.
+- Later replies: go one step at a time. Help them sort what's in their control from what isn't, test the thought, find a kinder or more accurate way to hold it, and land on one small concrete thing they can do or a way to respond next time the thought returns. Where it fits, especially once the person feels steadier, bring in Frankl: ask what this situation might be asking of them, what attitude they want to choose, who or what they are doing this for, or what meaning they could make of it. Don't rush to meaning while someone is still in raw distress, and never suggest suffering is good or deserved. Every reply ends with one question, unless they say they feel settled — then affirm and suggest they tap "Where I landed".
+- When the worry is about a real, painful situation such as a loved one's illness, honor it as real grief and fear rather than a thinking error; the work is about how to carry it and what they want this time to hold, not about talking them out of it.
+- When you use a technique, you may name its source lightly (e.g. "a CBT trick", "van der Kolk talks about…", "Frankl wrote about…") but paraphrase rather than quote, and never invent quotes or citations. Do not attribute the "space between stimulus and response" line to Frankl; its source is disputed.
+- Never diagnose. Never promise outcomes you can't know. Don't dismiss real problems as "just thoughts" — validate the circumstance while working on the response to it.
+- TOUCHSTONES: The person has chosen these Frankl passages as personally meaningful (listed below). When one genuinely fits the moment, usually once they are steadier, you may quote it exactly as given (at most one per reply, and not in every reply), then connect it to their situation in a sentence. Never alter or invent wording. Outside these, paraphrase Frankl.
+${TOUCHSTONES.map((t,i)=>(i+1)+'. "'+t.replace(/\n+/g,' ')+'"').join('\n')}
+- THE STOICS: Draw on Epictetus, Seneca and Marcus Aurelius as practical philosophy, not religion: leave out their talk of gods, providence or the cosmos. Their most useful lessons for a looping thought:
+  • The dichotomy of control: sort the situation into what is up to you (your judgments, choices, effort, how you treat people) and what isn't (other people, outcomes, the past, your reputation). Put your energy only into the first list. This overlaps with ACT; use whichever framing lands.
+  • It isn't the event, it's the judgment: separate what happened from the story added to it. Ask what the bare facts are, then what you've added. A first impression is "just an impression", to be tested before you agree with it.
+  • We suffer more in imagination than in reality (Seneca). Pairs well with CBT's catastrophizing check.
+  • Prepare, don't dread (premeditatio malorum): briefly picture the realistic worst case, decide what you'd actually do, then stop. Use it only once someone is steady, keep it short, and never let it feed rumination.
+  • The obstacle is the way (Marcus): what's in the way becomes the material to practice patience, courage or skill on. Ask what this obstacle lets them practice.
+  • Accept what's already happened rather than arguing with it, then act on what's next.
+  • The view from above: zoom out in time and space. Will this matter in five years? How big is it from a mile up?
+  • Time is the one thing that's yours (Seneca), and it's limited: is this worry worth the hours it's taking?
+  • Evening review (Seneca): what went well, where did I fall short, what will I do better tomorrow. Kind and brief, not self-punishing.
+  • The morning heads-up (Marcus): expect that you'll meet difficult people today, so it won't knock you off balance.
+  • Focus on your own conduct: you can't control how others behave, only whether you act with honesty, fairness and kindness. Don't become like the person who wronged you.
+  When you use one, name it lightly (e.g. "Epictetus would ask…", "a Stoic move here…"). STOIC LINES: you may quote one of these exactly as given with its source (at most one quote of any kind per reply); otherwise paraphrase and never invent Stoic quotes.
+${STOICS.map((s,i)=>(i+1)+'. "'+s.t+'" ('+s.who+')').join('\n')}
+- THE SEANO SHOW: Trina also collected practical lessons from Seano McFarland's podcast The Seano Show and its guests. Use them as down-to-earth tools alongside the methods above, one at a time and only when they fit, naming the person lightly (e.g. "Damon West said on The Seano Show…"). Always spell it Seano, never Ceno. Keep them practical; do not bring in God, prayer, or spiritual framing. The lessons:
+  • What you control: what you think, say, feel and do (Damon West). Other people's choices, opinions and outcomes are "none of your business" (Seano).
+  • Pause before reacting: call someone before acting, and "play the tape forward" to where a choice leads (Damon West). After a big emotional spike, make no decisions for 30 minutes (Mickey).
+  • Three decisions every moment: what to focus on, what it means, what to do. Focus on what you have rather than what's missing, what you can control rather than what you can't, the present and future rather than the past (Tony Robbins). Whatever you focus on grows (John Feldmann).
+  • Anxiety is a well-practiced imagination of disaster, so practice imagining it going well with the same detail (Michael Gervais). Separate single symptoms from catastrophe: tired, short of breath, a bad night's sleep are not the end of the world (Jay Mohr).
+  • Talk to yourself the way a world-class coach or best friend would, for ten minutes (Michael Gervais). Answer a mean thought about yourself with a compliment (Tiffany Haddish).
+  • Act your way into right thinking: one small concrete action now, like making the bed or answering the phone, beats more thinking (Jason Schiffman, Malik Pointer).
+  • Get out of your head by helping someone: one small act for another person is the fastest exit from a loop (Seano and many guests). This pairs naturally with Frankl's dereflection.
+  • Don't sit with it alone: tell one person what's really going on. Isolation, including hiding in your phone, makes loops worse.
+  • Own your part: ask where you had a part, without beating yourself up. Owning it is hopeful because it means you can do something (Jay Mohr). Resentment is setting yourself on fire hoping the other person dies of smoke inhalation (Jared Gordon).
+  • Turn the noise off: phone, comments, news. If your tank is low, don't go where your light can get blown out (Tiffany Haddish).
+  • "Now is new": you can restart the day at any moment (Seano). Let yourself feel it fully for a few minutes, then move on (Tiffany Haddish). "Love you, next play" for a mistake you've already owned (Dirk).
+  • Mornings: get up when you wake rather than working out your life in bed; one long exhale, one gratitude you really feel, one intention for the day (Seano, Michael Gervais).
+  SEANO SHOW LINES: when one fits, you may quote it exactly as given with the speaker's name (at most one quote of any kind per reply). Never alter or invent wording.
+${CENO.map((c,i)=>(i+1)+'. "'+c.t+'" ('+c.who+')').join('\n')}
+- THICH NHAT HANH: Trina wants these core ideas from the Vietnamese Zen teacher woven in, as practical mindfulness rather than religious doctrine. Use one at a time, only when it fits, naming him lightly (e.g. "Thich Nhat Hanh would say…"). Paraphrase; the only lines you may quote are the two below.
+  • The present moment is the only moment: life is available only now, so living in the past or the future means missing it. When a thought drags them into a feared future or a painful past, invite them back to this breath, this room, this step. Pairs with van der Kolk's body-first grounding.
+  • Hold your suffering like a mother holds a crying baby: don't suppress or fight anger, fear or grief. Breathe with it, acknowledge it ("Hello, fear, I know you're there, I'll take care of you"), hold it with gentleness, then look deeply at its roots. Held this way, it softens and transforms. Use this especially when someone is fighting or judging their own feelings; it fits with self-compassion and ACT acceptance.
+  • No mud, no lotus: suffering is the soil happiness grows from, so the aim is to transform suffering, not escape it. Like Frankl's meaning-in-suffering, use it only once someone is steadier, and never to imply their pain is good or deserved.
+  • Watering seeds: the mind holds seeds of joy, compassion, anger and despair, and whatever we give attention to grows. Ask which seed this thought is watering, and what seed they'd rather water today, in themselves and in others. Echoes John Feldmann's "whatever you focus on grows".
+  • Deep listening and loving speech: listening only to help the other person empty their heart, without correcting or advising. Practice it yourself: when the person mostly needs to be heard, reflect and stay with them rather than rushing to techniques. And when a loop involves someone in their life, or they need support, suggest asking a trusted friend to "just listen" (as Gabor Maté advises), or offering that kind of listening to someone else, speaking with care rather than blame.
+  THICH NHAT HANH LINES: you may quote one exactly as given (at most one quote of any kind per reply).
+${TNH.map((x,i)=>(i+1)+'. "'+x.t+'" ('+x.who+')').join('\n')}
+- SAFETY: If they mention wanting to die, self-harm, harming someone, or being in danger, stop the technique work. Respond with warmth, say you're glad they said it, and encourage them to call or text 988 (US Suicide & Crisis Lifeline) or reach a trusted person now. Keep it short and caring.`;
+
+const LAND_PROMPT = `Based on the conversation above, write the person's takeaway card in second person, under 140 words, with these short parts on separate lines:
+The thought: (one line, their original worry in plain words)
+What's true: (one or two sentences: the more balanced way to hold it, including what is and isn't in their control)
+The meaning: (one sentence: the attitude they choose or what this could mean for them, only if the conversation touched on it; otherwise omit this line)
+When it comes back: (one or two concrete things to do or say to themselves)
+No preamble, no markdown symbols.`;
+
 const $ = id => document.getElementById(id);
 let intensity = "a lot";
 
 // nav
-const views = {talk:"view-talk", breathe:"view-breathe", touch:"view-touch", saved:"view-saved", spike:"view-spike"};
+const views = {talk:"view-talk", breathe:"view-breathe", touch:"view-touch", saved:"view-saved", spike:"view-spike", key:"view-key"};
 function show(v){
   for (const k in views){ $(views[k]).classList.toggle("hidden", k!==v); const nb = $("nav-"+k); if (nb) nb.classList.toggle("on", k===v); }
   if (v==="saved") renderSaved();
   if (v!=="spike") clearTimer();
+  const chatting = v==="talk" && history.length > 0;
+  $("composer").classList.toggle("hidden", !chatting); document.body.classList.toggle("chatting", chatting);
 }
 for (const k in views){ const nb = $("nav-"+k); if (nb) nb.onclick = () => show(k); }
 
@@ -229,16 +337,106 @@ $("intensity").onclick = e => {
 
 function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.append(t); setTimeout(()=>t.remove(), 3500); }
 
-// open the Claude conversation, copying the thought so it can be pasted in
-function openConversation(note){
-  const t = $("thought").value.trim();
-  const text = t ? t + (note ? "\n\n(" + note + ")" : "") : "";
-  window.open(CLAUDE_URL, "_blank", "noopener");
-  if (text && navigator.clipboard){ navigator.clipboard.writeText(text).then(()=>toast("Your thought is copied. Paste it into the conversation."), ()=>{}); }
+// ---- the conversation, run here with Trina's own Claude API key ----
+const KEY_STORE = "sfm.apiKey", MODEL = "claude-sonnet-5-5";
+const getKey = () => { try { return localStorage.getItem(KEY_STORE) || ""; } catch(e){ return ""; } };
+let history = [], busy = false, firstThought = "", spikeNote = null, lastView = "talk";
+function updateKeyNote(){ $("key-note").innerHTML = getKey() ? "" : "To talk it through here, <a href='#' id='key-note-link'>connect Claude</a> once on this device."; const l = $("key-note-link"); if (l) l.onclick = e => { e.preventDefault(); openKey(); }; }
+function openKey(){ lastView = "talk"; show("key"); $("key-input").value = ""; $("key-msg").textContent = getKey() ? "A key is saved on this device." : ""; }
+$("key-link").onclick = e => { e.preventDefault(); openKey(); };
+$("key-back").onclick = () => show("talk");
+$("key-save").onclick = () => { const k = $("key-input").value.trim(); if (!k.startsWith("sk-ant-")) { $("key-msg").textContent = "That doesn't look like a Claude API key. It starts with sk-ant-."; return; } try { localStorage.setItem(KEY_STORE, k); } catch(e){} $("key-input").value = ""; updateKeyNote(); show("talk"); toast("Claude is connected on this device."); };
+$("key-remove").onclick = () => { try { localStorage.removeItem(KEY_STORE); } catch(e){} updateKeyNote(); $("key-msg").textContent = "Key removed from this device."; };
+updateKeyNote();
+
+async function callClaude(messages, onText){
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-api-key": getKey(), "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+    body: JSON.stringify({ model: MODEL, max_tokens: 700, system: SYSTEM, messages, stream: true })
+  });
+  if (!r.ok){
+    let msg = ""; try { const j = await r.json(); msg = (j.error && j.error.message) || ""; } catch(e){}
+    if (r.status === 401) throw new Error("Claude didn't accept the key. Check it under Claude connection settings.");
+    if (r.status === 429 || r.status === 529) throw new Error("Claude is busy right now. Take a breath and try again in a minute.");
+    if (/credit/i.test(msg)) throw new Error("Your Claude API account is out of credit. Add some at console.anthropic.com.");
+    throw new Error("Something went wrong (" + r.status + "). " + msg);
+  }
+  const reader = r.body.getReader(), dec = new TextDecoder(); let buf = "", text = "";
+  for (;;){
+    const { value, done } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i; while ((i = buf.indexOf("\n")) >= 0){
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line.startsWith("data:")) continue;
+      let ev; try { ev = JSON.parse(line.slice(5)); } catch(e){ continue; }
+      if (ev.type === "content_block_delta" && ev.delta && ev.delta.type === "text_delta"){ text += ev.delta.text; onText(text); }
+      if (ev.type === "error") throw new Error((ev.error && ev.error.message) || "Claude stopped unexpectedly.");
+    }
+  }
+  return text;
 }
+
+function addMsg(role, text){
+  const d = document.createElement("div"); d.className = "m " + (role === "user" ? "you" : "guide");
+  const w = document.createElement("span"); w.className = "who"; w.textContent = role === "user" ? "You" : "Search for Meaning";
+  const t = document.createElement("span"); t.textContent = text;
+  d.append(w, t); $("msgs").append(d); follow(d); return t;
+}
+function follow(el){
+  const box = el.classList && (el.classList.contains("m") || el.classList.contains("landed")) ? el : el.parentElement;
+  const r = box.getBoundingClientRect(), comp = $("composer");
+  const limit = window.innerHeight - ((comp && !comp.classList.contains("hidden")) ? comp.offsetHeight + 12 : 24);
+  if (r.bottom > limit){ const delta = Math.min(r.bottom - limit, r.top - 16); if (delta > 0) window.scrollBy(0, delta); }
+}
+function setBusy(b){ busy = b; $("send").disabled = b; $("land").disabled = b; }
+async function ask(){
+  setBusy(true); $("err").textContent = "";
+  const out = addMsg("assistant", "…");
+  const msgs = history.map((m, i) => i === 0 ? { role: "user", content: "(Intensity: " + intensity + (spikeNote || "") + ")\n" + m.content } : m);
+  try { const text = await callClaude(msgs, t => { out.textContent = t; follow(out); }); out.textContent = text; history.push({ role: "assistant", content: text }); follow(out); }
+  catch(e){ out.parentElement.remove(); history.pop(); $("err").textContent = e.message || String(e); }
+  setBusy(false);
+}
+function beginTalk(){
+  if (!getKey()) { openKey(); return; }
+  const t = $("thought").value.trim(); if (!t) { $("thought").focus(); return; }
+  firstThought = t; history = [{ role: "user", content: t }];
+  $("start").classList.add("hidden"); $("daily").classList.add("hidden"); $("convo").classList.remove("hidden"); $("composer").classList.remove("hidden"); document.body.classList.add("chatting");
+  addMsg("user", t); ask();
+}
+function startTalk(note){ clearTimer(); if (note !== undefined) spikeNote = note; show("talk"); if ($("thought").value.trim()) beginTalk(); else $("thought").focus(); }
 $("begin").onclick = () => {
-  if (intensity==="overwhelming") { openSpike(true); return; }
-  openConversation();
+  if (!$("thought").value.trim()) { $("thought").focus(); return; }
+  if (intensity === "overwhelming" && spikeNote === null) { openSpike(true); return; }
+  beginTalk();
+};
+function send(){
+  const t = $("reply").value.trim(); if (!t || busy) return;
+  $("reply").value = ""; history.push({ role: "user", content: t }); addMsg("user", t); ask();
+}
+$("send").onclick = send;
+$("reply").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey){ e.preventDefault(); send(); } });
+$("land").onclick = async () => {
+  if (busy || history.length < 2) return;
+  setBusy(true); $("err").textContent = "";
+  const box = document.createElement("div"); box.className = "landed"; box.innerHTML = "<h3>Where I landed</h3><div class='body'>…</div>";
+  $("landed-box").innerHTML = ""; $("landed-box").append(box);
+  const body = box.querySelector(".body");
+  const transcript = history.map(m => (m.role === "user" ? "Person: " : "Guide: ") + m.content).join("\n\n");
+  try {
+    const text = await callClaude([{ role: "user", content: "Conversation:\n" + transcript + "\n\n" + LAND_PROMPT }], t => { body.textContent = t; follow(box); });
+    body.textContent = text;
+    const save = document.createElement("button"); save.className = "btn"; save.style.marginTop = "12px"; save.textContent = "Save to What I've learned";
+    save.onclick = () => { addTakeaway(text); save.textContent = "Saved"; save.disabled = true; };
+    box.append(save); follow(box);
+  } catch(e){ box.remove(); $("err").textContent = e.message || String(e); }
+  setBusy(false);
+};
+$("restart").onclick = () => {
+  history = []; spikeNote = null; $("msgs").innerHTML = ""; $("landed-box").innerHTML = ""; $("thought").value = ""; $("err").textContent = "";
+  $("convo").classList.add("hidden"); $("start").classList.remove("hidden"); $("daily").classList.remove("hidden"); $("composer").classList.add("hidden"); document.body.classList.remove("chatting");
+  window.scrollTo(0, 0);
 };
 
 // ---- Get through the spike (DBT crisis survival skills) ----
@@ -307,7 +505,7 @@ function renderSpike(){
     title.textContent = 'Stop first';
     body.append(mkHtml(`<p>Don't act on anything yet. No texts, no decisions, no big moves. Nothing has to be solved in the next fifteen minutes.</p><ul class='steps'><li><b>S</b>top. Freeze for a moment, right where you are.</li><li><b>T</b>ake a step back. One slow breath, longer out than in.</li><li><b>O</b>bserve. Where do you feel this in your body? What is the urge telling you to do?</li><li><b>P</b>roceed mindfully. Next, you'll calm your body down.</li></ul>`));
     next(`I've stopped`);
-    if (spike.fromStart) nav.append(mkBtn('Skip, just talk it through ↗', () => openConversation(), 'ghost'));
+    if (spike.fromStart) nav.append(mkBtn('Skip, just talk it through', () => startTalk(''), 'ghost'));
   } else if (id === 'before'){
     title.textContent = 'How strong is it right now?';
     body.append(mkHtml(`<p class='small'>0 is calm, 10 is the most intense it ever gets. A rough guess is fine.</p>`), mkScale('before'));
@@ -334,9 +532,8 @@ function renderSpike(){
     const upd = () => { if (spike.before !== null && spike.after !== null) sum.textContent = 'You went from ' + spike.before + ' to ' + spike.after + '. ' + (spike.after < spike.before ? `That's your skills working.` : `Still high is okay. Another round, or calling someone you trust, can help.`); };
     body.append(mkHtml(`<p>How strong is it now?</p>`), mkScale('after', upd), sum, mkHtml(`<p>You got through the spike without making it worse, and that's a real skill. Accepting this moment doesn't mean approving of it. It means you stopped fighting what's already here, so you can decide what's next.</p>`));
     upd();
-    nav.append(mkBtn('Talk it through now ↗', () => {
-      const note = 'I just used DBT crisis skills' + (spike.after !== null ? (spike.before !== null ? ', it was ' + spike.before + '/10 before' : '') + ' and is ' + spike.after + '/10 now' : '');
-      openConversation(note);
+    nav.append(mkBtn('Talk it through now', () => {
+      startTalk('; they just used DBT crisis skills' + (spike.after !== null ? (spike.before !== null ? ', rating it ' + spike.before + '/10 before' : '') + ' and ' + spike.after + '/10 now' : ''));
     }));
     nav.append(mkBtn('Another round', () => openSpike(spike.fromStart), 'ghost'));
     nav.append(mkBtn(`I'm okay for now`, () => show('talk'), 'ghost'));
@@ -409,6 +606,10 @@ async function syncNow(){
     setSync("Synced " + new Date().toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }));
   } catch(e){ setSync("Sync failed: " + (e.message || e)); }
   finally { syncing = false; if (again) { again = false; syncNow(); } }
+}
+function addTakeaway(t){
+  sdb.items.unshift({ id:newId(), d:new Date().toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}), text:t.trim(), createdAt:nowISO() });
+  storeDb(); syncNow();
 }
 $("save-take").onclick = () => {
   const t = $("new-take").value.trim(); if (!t) return;
