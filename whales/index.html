@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Oregon Whale Map</title>
-<meta name="claude:search" content="An interactive map of whale watching spots on the Oregon Coast for Winter Whale Watch Week. Type a From address to see estimated drive times to every viewpoint, sort and filter the list, draw the route, see each spot’s address, and tick several spots for a total drive time, best stop order and arrival times. Deep ocean blues, indigo land and animated gray whales swimming south, under a realistic gray whale in sunlit water. Similar to Google Maps or a road trip planner.">
-<meta name="description" content="The best whale watching spots on the Oregon Coast, with drive times from your town.">
+<meta name="claude:search" content="An interactive map of whale watching spots on the Oregon Coast for Winter Whale Watch Week. Type a From address to see estimated drive times to every viewpoint, sort and filter the list, draw the route, see each spot’s address, and tick several spots for a total drive time, best stop order, arrival times and live road cameras on the way. Deep ocean blues, indigo land and animated gray whales swimming south, under a realistic gray whale in sunlit water. Similar to Google Maps or a road trip planner.">
+<meta name="description" content="The best whale watching spots on the Oregon Coast, with drive times and live road cameras.">
 <meta property="og:title" content="Oregon Whale Map">
-<meta property="og:description" content="The best whale watching spots on the Oregon Coast, with drive times from your town.">
+<meta property="og:description" content="The best whale watching spots on the Oregon Coast, with drive times and live road cameras.">
 <meta property="og:url" content="https://trina-duchess.github.io/whales/">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=Paytone+One&display=swap">
@@ -32,7 +32,7 @@ header img{position:absolute;right:max(20px,2vw);top:50%;transform:translateY(-5
 </style>
 <header>
 <img src="whale.webp" alt="Eastern North Pacific gray whale, mottled gray with barnacles" width="1095" height="290">
-<div><h1>Oregon Whale Map</h1><p id="status">Winter Whale Watch Week, December 27–31, 2026</p></div>
+<div><h1>Oregon Whale Map</h1><p id="status">Gray whales are heading south now, through mid-January</p></div>
 </header>
 
 <style>
@@ -61,7 +61,13 @@ aside{background:var(--abyss);display:flex;flex-direction:column;overflow:hidden
 .from label{font-weight:800;display:block;margin-bottom:6px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .from input{flex:1 1 180px;height:46px;border:0;border-radius:23px;padding:0 18px;font-size:16px;background:#fff;color:var(--whale)}
-#msg{margin:8px 0 0;font-size:14px}
+#msg{margin:8px 0 0;font-size:14px}.tc{margin:2px 0 0;font-size:14px;font-weight:700}.tc a{display:inline-block;padding:4px 0}
+.cams{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px;margin-bottom:12px}
+.cams a{flex:none;width:190px;scroll-snap-align:start;font-size:14px;font-weight:700;line-height:1.3;text-decoration:none}
+.camh:has(+.cams:empty),.cams:empty{display:none}
+.cams img,.shot{display:block;width:100%;height:142px;object-fit:cover;border-radius:10px;background:var(--whale);margin-bottom:5px}
+.cams.text a{width:auto;max-width:200px;padding:11px 14px;border-radius:12px;background:var(--whale);color:#fff!important}
+.camh{margin:0 0 8px!important;font-weight:800}.cam{width:20px;height:16px;margin:-8px -10px;border-radius:4px;background:var(--sky);border:2px solid #fff;display:grid;place-items:center}.cam::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
 .tools{padding:10px 18px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #ffffff2b}
 .tools select{height:44px;flex:1 1 140px;border:0;border-radius:22px;padding:0 14px;background:#ffffff1f;color:#fff;font-size:16px}
 .tools option{color:var(--whale);background:#fff}
@@ -94,7 +100,7 @@ aside{background:var(--abyss);display:flex;flex-direction:column;overflow:hidden
 <main>
 <div id="mapbox"><div id="map" aria-label="Map of the Oregon Coast"></div><button class="btn" id="fit" type="button">Whole coast</button></div>
 <aside>
-<form class="from" id="form"><label for="from">From</label><div class="row"><input id="from" list="towns" autocomplete="street-address" placeholder="Address, town or ZIP" value="McMinnville, OR"><button class="btn">Map it</button></div><datalist id="towns"></datalist><p id="msg" role="status">Loading the map…</p></form>
+<form class="from" id="form"><label for="from">From</label><div class="row"><input id="from" list="towns" autocomplete="street-address" placeholder="Address, town or ZIP" value="McMinnville, OR"><button class="btn">Map it</button></div><datalist id="towns"></datalist><p id="msg" role="status">Loading the map…</p><p class="tc"><a href="https://tripcheck.com/" target="_blank" rel="noopener">Road alerts and closures on TripCheck</a></p></form>
 <div class="tools"><select id="sort" aria-label="Sort spots"><option value="time">Closest first</option><option value="ns">North to south</option></select><select id="filter" aria-label="Filter spots"><option value="all">All 20 spots</option><option value="staff">Volunteers on site</option><option value="North">North coast</option><option value="Central">Central coast</option><option value="South">South coast</option></select></div>
 <section id="trip" hidden></section>
 <div id="scroll"><ul id="list"></ul></div><button id="bar" type="button" hidden></button>
@@ -113,7 +119,7 @@ footer{background:var(--whale);padding:24px max(5vw,18px);font-size:14px}footer 
 <div><h2>How to spot one</h2><p>Scan the horizon with your bare eyes first and look for a puff of white mist. Then raise the binoculars to that spot.</p><p>A whale usually blows several times before a longer dive. A lifted tail means it’s going deep, so look farther south for the next blow.</p><p>Morning light behind you and a calm sea make the puffs easiest to see.</p></div>
 <div><h2>Before you drive</h2><p>Volunteers are out 10 am to 1 pm each day. The Depoe Bay center stays open until 4 pm.</p><p>State parks that need a parking permit charge $10 a day for Oregon plates, $12 for others. <a href="https://stateparks.oregon.gov/index.cfm?do=visit.parking">See which parks</a>.</p><p>Check <a href="https://www.tripcheck.com">TripCheck</a> for road conditions, stay behind fences, and never turn your back on the surf.</p></div>
 </div></section>
-<footer><p>Spots and facts: <a href="https://stateparks.oregon.gov/index.cfm?do=things-to-do.whale-watching">Oregon State Parks</a> and <a href="https://orwhalewatch.org/">Oregon Whale Watch</a>. This year’s 15 staffed sites as listed by <a href="https://www.beachconnection.net/news/whale-spectacle-where-catch-oregon-coast-whale-week-dec.php">Oregon Coast Beach Connection</a>.</p><p>Drive times are estimates from your town over main highways, without traffic or closures. The Google Maps button uses your full address and live traffic. Addresses: Google Maps; turnouts without a street number show the nearest road or address. Map data: Natural Earth, US Census.</p></footer>
+<footer><p>Spots and facts: <a href="https://stateparks.oregon.gov/index.cfm?do=things-to-do.whale-watching">Oregon State Parks</a> and <a href="https://orwhalewatch.org/">Oregon Whale Watch</a>. This year’s 15 staffed sites as listed by <a href="https://www.beachconnection.net/news/whale-spectacle-where-catch-oregon-coast-whale-week-dec.php">Oregon Coast Beach Connection</a>.</p><p>Drive times are estimates from your town over main highways, without traffic or closures. The Google Maps button uses your full address and live traffic. Addresses: Google Maps; turnouts without a street number show the nearest road or address. Road cameras: Oregon Department of Transportation, <a href="https://tripcheck.com/">TripCheck</a>. Map data: Natural Earth, US Census.</p></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -145,6 +151,68 @@ const S=[
 // street addresses; "near" marks turnouts and parks with no street number of their own
 const A={stevens:'Peter Iredale Rd, Hammond, OR 97121',ecola:'Ecola State Park Rd, Cannon Beach, OR 97110',neah:'US-101, Oswald West State Park, Arch Cape, OR 97102',meares:'3500 Cape Meares Loop, Tillamook, OR 97141',kiwanda:'Cape Kiwanda Dr, Pacific City, OR 97135',boiler:'US-101, Depoe Bay, OR 97341',depoe:'119 US-101, Depoe Bay, OR 97341',rocky:'3600 Otter Crest Loop, Depoe Bay, OR 97341',otter:'4905 Otter Crest Loop, Depoe Bay, OR 97341',yaquina:'750 NW Lighthouse Dr, Newport, OR 97365',davis:'840 W Olive St, Newport, OR 97365',yachats:'429 Ocean View Dr, Yachats, OR 97498',perpetua:'Near 2400 US-101, Yachats, OR 97498',heceta:'725 Summer St, Florence, OR 97439',sealion:'91560 US-101, Florence, OR 97439',umpqua:'1020 Lighthouse Rd, Winchester Bay, OR 97467',shore:'89526 Cape Arago Hwy, Coos Bay, OR 97420',face:'Beach Loop Rd, Bandon, OR 97411',ferrelo:'Near 18550 US-101, Brookings, OR 97415',harris:'96577 W Harris Heights Rd, Brookings, OR 97415'};
 S.forEach(s=>s.addr=A[s.id]);
+// TripCheck road cameras: file, place, lat, lng
+const CAMS=[["ORE99W at 2nd St SB_pid3862.jpg","McMinnville, 99W at 2nd St",45.209,-123.199],
+["OR99W SB @ Lafayette_pid5272.jpg","McMinnville, 99W at Lafayette Ave",45.229,-123.171],
+["ORE99W at ORE18_pid3726.JPG","Highway 99W at 18, Dayton",45.27,-123.018],
+["OR99W at Home Acres Rd SB_pid5193.jpg","Highway 99W, Newberg",45.296,-122.99],
+["ValleyJunction_pid656.jpg","Highway 18 at 22, Valley Junction",45.062,-123.568],
+["MurphyHill_pid643.jpg","Highway 18, Murphy Hill",45.072,-123.715],
+["ORE22 at Butler HillWB_pid3915.jpg","Highway 22, Butler Hill",45.007,-123.388],
+["ORE22 at Eola B_pid4443.jpg","Highway 22 at Eola",44.93,-123.114],
+["LincolnCityUS101_pid634.jpg","Highway 101, north Lincoln City",44.996,-124.005],
+["US101 at Lincoln City at D River_pid2989.JPG","D River Wayside, Lincoln City",44.967,-124.017],
+["Depoe Bay USCG_pid4906.jpg","Depoe Bay harbor",44.809,-124.062],
+["Yaquina Bay Jetty_pid2766.JPG","Yaquina Bay jetty, Newport",44.623,-124.057],
+["Yaquina Bay Bridge_pid2770.JPG","Yaquina Bay Bridge, Newport",44.625,-124.059],
+["CapeCove_pid618.jpg","Highway 101, Cape Cove by Heceta Head",44.128,-124.123],
+["US101 at ORE126 S_pid4632.jpg","Highway 101 at 126, Florence",43.975,-124.103],
+["ORE126 at Cushman_pid2651.JPG","Highway 126, Cushman",43.985,-124.045],
+["ORE126 at Veneta_pid3842.JPG","Highway 126, Walton",44.054,-123.533],
+["ORE126 at Territorial Hwy EB_pid4187.jpg","Highway 126, Veneta",44.054,-123.352],
+["US101 at Gardiner Hill 1_pid3309.JPG","Highway 101, Gardiner Hill",43.763,-124.128],
+["US101 at Reedsport_pid2349.JPG","Highway 101, Reedsport",43.701,-124.108],
+["Umpqua River Winchester Bay (USCG)_pid4922.jpg","Umpqua River bar, Winchester Bay",43.667,-124.206],
+["US101 at Mc Cullough Bridge_pid2384.JPG","McCullough Bridge, North Bend",43.434,-124.221],
+["Coos River Charleston USCG_pid4908.jpg","Charleston, Coos Bay bar",43.351,-124.337],
+["US101 at E. Beaver Lane (Beaver Hill) SB_pid4323.jpg","Highway 101, Beaver Hill",43.21,-124.307],
+["US101 at Bullards Bridge N_pid2908.JPG","Bullards Bridge, Bandon",43.149,-124.396],
+["US101 at OR42S SB_pid4710.jpg","Highway 101 at 42S, Bandon",43.119,-124.398],
+["US101 at Port Orford_pid2507.JPG","Highway 101, Port Orford",42.743,-124.49],
+["US101 at Gold Beach_pid2336.JPG","Highway 101, Gold Beach",42.429,-124.413],
+["Hwy 101 at Brookings SB_pid1807.JPG","Highway 101, Brookings",42.055,-124.274],
+["Pelican Brewing_pid4640.jpg","Cape Kiwanda beach",45.215,-123.969],
+["ORE6 at Olsen Rd EB_pid4397.jpg","Highway 6, Olsen Rd, Tillamook",45.462,-123.792],
+["ORE6 at Fairview WB_pid4399.jpg","Highway 6 at Fairview",45.467,-123.759],
+["Lees Camp_pid1655.JPG","Highway 6, Lees Camp",45.59,-123.535],
+["ORE6 at Gales Creek Rd_pid4554.jpg","Highway 6, Gales Creek",45.613,-123.244],
+["US26 at Staleys Junction_pid1912.JPG","Highway 26, Staleys Junction",45.683,-123.197],
+["US26 at Timber Jct_pid2736.JPG","Highway 26, Timber Junction",45.76,-123.301],
+["US26 at Sunset Rest Area_pid2310.JPG","Highway 26, Sunset Rest Area",45.797,-123.462],
+["26Quartzcrk_pid1786.JPG","Highway 26, Quartz Creek",45.842,-123.519],
+["US26 at David Douglas ParkWB_pid4566.jpg","Highway 26, David Douglas Park",45.898,-123.68],
+["US26 at MP3.82 WB_pid4403.jpg","Highway 26 near Cannon Beach Junction",45.903,-123.871],
+["US101 at Cannon Beach SB_pid4431.jpg","Highway 101, Cannon Beach",45.91,-123.95],
+["Seaside_pid652.jpg","Highway 101, Seaside",45.965,-123.924],
+["US101 at Camp Rilea_pid2301.JPG","Highway 101, Camp Rilea",46.121,-123.926],
+["US101 at Harbor St_pid4732.jpg","Highway 101, Warrenton",46.163,-123.897],
+["AstoriaUS101MeglerBrNB_pid392.jpg","Highway 101, Astoria",46.188,-123.853],
+["US30 at Tongue Pnt W_pid4620.jpg","Highway 30, Tongue Point",46.193,-123.761],
+["US30 at Bradley Wayside_pid2596.JPG","Highway 30, Bradley Wayside",46.171,-123.439],
+["US30 at Rainier Summit WB_pid4051.JPG","Highway 30, Rainier",46.096,-123.021],
+["US20 at Dudlee Hill_pid2964.JPG","Highway 20, Dudlee Hill",44.594,-123.526],
+["US20 at Pioneer Mountain WB_pid3987.JPG","Highway 20, Pioneer Mountain",44.674,-123.891],
+["Elkton_pid1652.JPG","Highway 38, Elkton",43.635,-123.564],
+["Hwy38 at Wells Creek_pid2928.JPG","Highway 38, Wells Creek",43.675,-123.804],
+["Marvin Hill WB_pid2609.JPG","Highway 138, Marvin Hill",43.459,-123.436],
+["ORE42 at Camas Mountain_pid2396.JPG","Highway 42, Camas Mountain",43.065,-123.65],
+["ORE42 at Coos County Line_pid2502.JPG","Highway 42, Coos County line",42.963,-123.848],
+["ORE42 at ORE542 (Powers Jct.) WB_pid4321.jpg","Highway 42, Powers Junction",43.032,-124.113],
+["ORE42 at Coquille_pid2353.JPG","Highway 42, Coquille",43.174,-124.197],
+["US199 at Grants Pass SB_pid3367.JPG","Highway 199, Grants Pass",42.421,-123.357],
+["HayesHillSummit_pid2523.JPG","Highway 199, Hayes Hill",42.33,-123.591],
+["US199 at ORE46 (Cave Junction)_pid3471.JPG","Highway 199, Cave Junction",42.162,-123.647],
+["US199 at S of OR State Line W_pid3305.JPG","Highway 199, state line",41.994,-123.72]];
 let n=0;S.forEach(s=>{if(s.staff)s.n=++n});const by=Object.fromEntries(S.map(s=>[s.id,s]));
 
 // ---- state
@@ -156,10 +224,7 @@ window.claude?.hot?.snapshot(()=>({...st,typed:$('from').value}));
 
 // ---- today, on Oregon time
 const P=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,+p.value]));
-const week=P.year===2026&&P.month===12&&P.day>=27;
-if(week){const left=31-P.day;
-$('status').textContent=P.hour<10?'Volunteers are out today, 10 am to 1 pm':P.hour<13?'Volunteers are out right now, until 1 pm':left?'Volunteers are back tomorrow, 10 am to 1 pm, through December 31':'Whale Watch Week just wrapped up, but the whales keep passing until mid-January';}
-else if(P.year>2026)$('status').textContent=P.year===2027&&P.month===1&&P.day<16?'Gray whales are still heading south until mid-January':'Spring Whale Watch Week: March 20–28, 2027';
+$('status').textContent=P.month===12||(P.month===1&&P.day<16)?'Gray whales are heading south now, through mid-January':P.month>=3&&P.month<=5?'Gray whales are heading north now, into June':P.month>=6&&P.month<=11?'Resident gray whales are feeding close to shore':'Next up: gray whales head north from late March';
 
 // ---- map
 const map=L.map('map',{zoomSnap:.25,minZoom:6,maxZoom:13,zoomControl:false,maxBounds:[[39.5,-131],[49,-114]],scrollWheelZoom:true});
@@ -232,6 +297,13 @@ function setFrom(q,fit){
  homeM?.remove();homeM=L.marker([o.lat,o.lng],{title:'From: '+o.town,zIndexOffset:1000,icon:L.divIcon({className:'',iconSize:[0,0],html:'<div class="home"></div>'})}).addTo(map);
  save();draw(fit)}
 
+// ---- TripCheck cameras near a drive, in driving order. Photos load on the shared site; inside Claude they are links.
+const live=/github\.io$|^localhost$/.test(location.hostname);
+const camUrl=c=>'https://tripcheck.com/RoadCams/cams/'+encodeURIComponent(c[0])+'?t='+Math.floor(Date.now()/3e5);
+function camsOn(lines){const pts=lines.flatMap(l=>[...l].reverse());return CAMS.map(c=>{let b=1e9,k=0;pts.forEach((p,i)=>{const d=km([p[0]*1e3,p[1]*1e3],[c[2]*1e3,c[3]*1e3]);if(d<b-.05)b=d,k=i});return{c,b,k}}).filter(q=>q.b<3.6).sort((a,b)=>a.k-b.k).map(q=>q.c)}
+function camStrip(lines){const a=camsOn(lines);if(!a.length)return'';return`<p class="camh">Road cameras on the way</p><div class="cams ${live?'':'text'}" tabindex="0" aria-label="Road cameras on the way">${a.map(c=>`<a href="${esc(camUrl(c))}" target="_blank" rel="noopener">${live?`<img loading="lazy" src="${esc(camUrl(c))}" alt="Live view: ${esc(c[1])}">`:''}${esc(c[1])}</a>`).join('')}</div>`}
+document.addEventListener('error',e=>{if(e.target.matches?.('.cams img'))e.target.closest('a').remove()},true);
+
 // ---- drawing
 const gm=(stops)=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(st.from)+'&destination='+encodeURIComponent(q(stops.at(-1)))+(stops.length>1?'&waypoints='+encodeURIComponent(stops.slice(0,-1).map(q).join('|')):'');
 const q=s=>({stevens:'Wreck of the Peter Iredale',neah:'Neahkahnie Viewpoint',depoe:'119 S Hwy 101, Depoe Bay',otter:'Otter Crest State Scenic Viewpoint',rocky:'Rocky Creek State Scenic Viewpoint',boiler:'Boiler Bay State Scenic Viewpoint',perpetua:'44.2870,-124.1100',sealion:'Sea Lion Caves',umpqua:'Umpqua River Lighthouse',shore:'Shore Acres State Park',face:'Face Rock State Scenic Viewpoint',harris:'Harris Beach State Park',ferrelo:'Cape Ferrelo Viewpoint',davis:'Don Davis City Park',meares:'Cape Meares Lighthouse',heceta:'Heceta Head Lighthouse',yaquina:'Yaquina Head Outstanding Natural Area'}[s.id]||s.name)+(s.id==='perpetua'?'':', Oregon');
@@ -239,18 +311,19 @@ function draw(fit){
  pinsDraw();
  const list=S.filter(s=>st.filter==='all'||(st.filter==='staff'?s.staff:s.coast===st.filter));
  if(st.sort==='time'&&origin)list.sort((a,b)=>(a.r?.min??1e9)-(b.r?.min??1e9));
- $('list').innerHTML=list.map(s=>{const o=st.sel===s.id,r=time(s),inn=st.trip.includes(s.id);return`<li class="${o?'open':''}" id="li-${s.id}"><label class="ck"><input type="checkbox" id="ck-${s.id}" data-ck="${s.id}" aria-label="Add ${s.name} to trip" ${inn?'checked':''}></label><button class="spot" data-pick="${s.id}" aria-expanded="${o}"><span class="num ${s.staff?'':'x'}">${s.n||''}</span><span><b>${s.name}</b><small>${s.addr}</small></span><span class="t">${r?`${hm(r.min)}<small>${Math.round(r.mi)} mi</small>`:''}</span></button>${o?`<div class="more"><p>${s.note}</p><p class="when">${s.id==='depoe'?'Open 10 am to 4 pm, December 27–31':s.staff?'Volunteers 10 am to 1 pm, December 27–31':'No volunteers this week. An Oregon Whale Watch “best place.”'}</p>${r&&s.staff?`<p>Leave by ${clock(600-Math.ceil(r.min/5)*5)} to be there at 10.</p>`:''}<div class="row"><a class="btn" href="${esc(gm([s]))}" target="_blank" rel="noopener">Google Maps</a><button class="btn quiet" data-copy="${s.id}">Copy address</button></div></div>`:''}</li>`}).join('');
+ $('list').innerHTML=list.map(s=>{const o=st.sel===s.id,r=time(s),inn=st.trip.includes(s.id);return`<li class="${o?'open':''}" id="li-${s.id}"><label class="ck"><input type="checkbox" id="ck-${s.id}" data-ck="${s.id}" aria-label="Add ${s.name} to trip" ${inn?'checked':''}></label><button class="spot" data-pick="${s.id}" aria-expanded="${o}"><span class="num ${s.staff?'':'x'}">${s.n||''}</span><span><b>${s.name}</b><small>${s.addr}</small></span><span class="t">${r?`${hm(r.min)}<small>${Math.round(r.mi)} mi</small>`:''}</span></button>${o?`<div class="more"><p>${s.note}</p><p class="when">${s.id==='depoe'?'Open 10 am to 4 pm, December 27–31':s.staff?'Volunteers 10 am to 1 pm, December 27–31':'No volunteers this week. An Oregon Whale Watch “best place.”'}</p>${r&&s.staff?`<p>Leave by ${clock(600-Math.ceil(r.min/5)*5)} to be there at 10.</p>`:''}${r?camStrip([r.line]):''}<div class="row"><a class="btn" href="${esc(gm([s]))}" target="_blank" rel="noopener">Google Maps</a><button class="btn quiet" data-copy="${s.id}">Copy address</button></div></div>`:''}</li>`}).join('');
  route.clearLayers();const lines=[];const T=st.trip.map(i=>by[i]);
  if(T.length&&origin){let p=origin;let[h,m]=st.dep.split(':').map(Number),t=h*60+m,drive=0,mi=0;
   const rows=T.map((s,k)=>{const l=leg(p,s);p=s;if(!l)return'';lines.push(l.line);drive+=l.min;mi+=l.mi;t+=l.min;const a=t;t+=+st.stay;const end=s.id==='depoe'?960:780,ok=s.staff&&a<end&&t>600;
    return`<li><span><b>${clock(Math.round(a/5)*5)} ${s.name}</b><br>${hm(l.min)} drive${s.staff?ok?s.id==='depoe'?', center open':', volunteers until 1 pm':s.id==='depoe'?', center closed':', outside volunteer hours':''}</span><button data-trip="${s.id}" aria-label="Remove ${s.name}">×</button></li>`}).join('');
   const back=leg(p,origin);
   const rt=back?drive+back.min:drive,n=T.length;
-  $('trip').innerHTML=`<h2>Total drive, ${n} ${n>1?'spots':'spot'}</h2><p class="tot">${hm(drive)}</p><p class="sub">${Math.round(mi)} miles from ${esc(origin.town)}${n>1?' to the last stop':''}.${back?` Round trip ${hm(rt)}, ${Math.round(mi+back.mi)} miles.`:''}</p><ol>${rows}</ol><div class="opts"><label>Leave<input type="time" id="dep" value="${esc(st.dep)}"></label><label>Each stop<select id="stay">${[20,30,45,60,90].map(v=>`<option value="${v}" ${v==st.stay?'selected':''}>${v} min</option>`).join('')}</select></label></div>${back?`<p class="sub" style="margin:10px 0">Home around ${clock(Math.round((t+back.min)/5)*5)}</p>`:''}<div class="row"><a class="btn" href="${esc(gm(T))}" target="_blank" rel="noopener">Open in Google Maps</a><button class="btn" id="clear">Clear</button></div>`;
+  $('trip').innerHTML=`<h2>Total drive, ${n} ${n>1?'spots':'spot'}</h2><p class="tot">${hm(drive)}</p><p class="sub">${Math.round(mi)} miles from ${esc(origin.town)}${n>1?' to the last stop':''}.${back?` Round trip ${hm(rt)}, ${Math.round(mi+back.mi)} miles.`:''}</p><ol>${rows}</ol><div class="opts"><label>Leave<input type="time" id="dep" value="${esc(st.dep)}"></label><label>Each stop<select id="stay">${[20,30,45,60,90].map(v=>`<option value="${v}" ${v==st.stay?'selected':''}>${v} min</option>`).join('')}</select></label></div>${back?`<p class="sub" style="margin:10px 0">Home around ${clock(Math.round((t+back.min)/5)*5)}</p>`:''}${camStrip(lines)}<div class="row"><a class="btn" href="${esc(gm(T))}" target="_blank" rel="noopener">Open in Google Maps</a><button class="btn" id="clear">Clear</button></div>`;
   $('bar').textContent=`${n} ${n>1?'spots':'spot'}: ${hm(drive)} total drive`; }
  $('trip').hidden=$('bar').hidden=!(T.length&&origin);
  const s=by[st.sel];if(s?.r&&!T.length)lines.push(s.r.line);
  lines.forEach(l=>{L.polyline(l,{color:'#0b4a94',weight:10,opacity:.9,interactive:false}).addTo(route);L.polyline(l,{color:'#fff',weight:5,interactive:false}).addTo(route)});
+ camsOn(lines).forEach(c=>L.marker([c[2],c[3]],{title:'Camera: '+c[1],zIndexOffset:300,icon:L.divIcon({className:'',iconSize:[0,0],html:'<div class="cam"></div>'})}).bindPopup(()=>`<b>${esc(c[1])}</b><br>${live?`<img class="shot" style="width:240px;height:180px;margin:6px 0 0" src="${esc(camUrl(c))}" alt="Live view">`:`<a style="color:#0b4a94" href="${esc(camUrl(c))}" target="_blank" rel="noopener">Open the live camera</a>`}`,{minWidth:240}).addTo(route));
  if(fit&&lines.length)map.fitBounds(L.latLngBounds(lines.flat()),{padding:[50,50],maxZoom:11,animate:false});
 }
 function pick(id,fromMap){st.sel=st.sel===id?null:id;save();draw(true);if(fromMap&&st.sel)$('li-'+id)?.scrollIntoView({block:innerWidth>860?'nearest':'start'})}
