@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Oregon Whale Map</title>
+<meta name="claude:search" content="An interactive map of whale watching spots on the Oregon Coast for Winter Whale Watch Week. Type a From address to see estimated drive times to every viewpoint, sort and filter the list, draw the route, see each spot’s address, and tick several spots for a total drive time, best stop order and arrival times. Deep ocean blues, indigo land and animated gray whales swimming south, under a realistic gray whale in sunlit water. Similar to Google Maps or a road trip planner.">
+<meta name="description" content="The best whale watching spots on the Oregon Coast, with drive times from your town.">
+<meta property="og:title" content="Oregon Whale Map">
+<meta property="og:description" content="The best whale watching spots on the Oregon Coast, with drive times from your town.">
+<meta property="og:url" content="https://trina-duchess.github.io/whales/">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=Paytone+One&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* One palette in both themes: sunlit water, deep water, whale indigo, foam. */
+:root{color-scheme:dark;--sun:#bfe6f8;--sky:#5db4e4;--sea:#1f7fc4;--deep:#0b4a94;--abyss:#082f68;--whale:#1b1c38;--skin:#34355c;--belly:#b9bfe0;--foam:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--abyss);color:var(--foam);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Paytone One","Nunito Sans",sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+a{color:var(--sun)}button,input,select{font:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--foam);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--foam);color:var(--whale);font-weight:800;text-decoration:none}
+.btn.quiet{background:#ffffff1f;color:var(--foam)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{position:relative;overflow:hidden;background:linear-gradient(90deg,#06306a99,#06306a55 38%,#06306a00 60%),url(water.webp) 70% 0/cover #14528f;color:#fff;text-shadow:0 1px 8px #042450b0;padding:16px max(20px,2vw);min-height:164px;display:flex;align-items:center}
+header div{position:relative;max-width:min(560px,46vw)}@media(max-width:640px){header div{max-width:none}}
+header h1{font-size:clamp(32px,4.4vw,46px)}
+header p{margin:6px 0 0;font-weight:700}
+header img{position:absolute;right:max(20px,2vw);top:50%;transform:translateY(-50%);width:min(560px,48vw);height:auto}
+@media(max-width:640px){header{display:block}header img{position:static;transform:none;display:block;width:min(100%,340px);margin:10px auto 0}}
+</style>
+<header>
+<img src="whale.webp" alt="Eastern North Pacific gray whale, mottled gray with barnacles" width="1095" height="290">
+<div><h1>Oregon Whale Map</h1><p id="status">Winter Whale Watch Week, December 27–31, 2026</p></div>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 410px;height:calc(100vh - 164px);height:calc(100dvh - 164px);min-height:620px}
+#mapbox{position:relative}
+#map{position:absolute;inset:0;background:linear-gradient(180deg,#7cc6ec,#2b8ccd 38%,#0f5cab 75%,#0b4a94)}
+.leaflet-container{font:inherit}
+.leaflet-control-attribution{background:#082f68cc!important;color:#fff!important;font-size:13px}.leaflet-control-attribution a{color:var(--sun)!important}
+.leaflet-bar a{width:44px!important;height:44px!important;line-height:44px!important;color:var(--whale)!important}
+.pin{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--foam);color:var(--whale);display:grid;place-items:center;font:800 14px/1 "Nunito Sans",sans-serif;box-shadow:0 2px 5px #0006}
+.pin.x{width:16px;height:16px;margin:-8px;background:var(--sun);border:3px solid var(--whale)}
+.pin.on,.pin.on.in{background:var(--whale);color:#fff;outline:4px solid #fff;z-index:9}
+.lead{position:absolute;height:2px;background:#fff;transform-origin:0 50%;left:0;top:-1px}
+.lead::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#fff}
+.town{color:#d5d9f2;font-size:13px;font-weight:700;white-space:nowrap;text-shadow:0 0 4px var(--whale),0 0 4px var(--whale)}
+.town::before{content:"";display:inline-block;width:5px;height:5px;border-radius:50%;background:#d5d9f2;margin:0 5px 2px -2px}
+.home{width:22px;height:22px;margin:-11px;background:var(--sky);border:4px solid #fff;border-radius:50%;box-shadow:0 2px 6px #0008}
+.swim{width:30px;height:70px;margin:-35px -15px;cursor:pointer}.swim svg{width:100%;height:100%;overflow:visible}
+.puff{transform-origin:15px 46px;animation:puff 6s infinite}
+@keyframes puff{0%,70%{opacity:0;transform:scale(.3)}78%{opacity:.95;transform:scale(1)}100%{opacity:0;transform:scale(1.5)}}
+.leaflet-tooltip{border:0;border-radius:10px;background:var(--foam);color:var(--whale);font:700 14px/1.35 "Nunito Sans",sans-serif;padding:7px 11px}
+.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--foam);color:var(--whale)}.leaflet-popup-content{font-size:15px;margin:14px 18px}
+#fit{position:absolute;right:12px;top:12px;z-index:500;box-shadow:0 2px 6px #0005}
+aside{background:var(--abyss);display:flex;flex-direction:column;overflow:hidden}
+.from{padding:16px 18px 12px;background:var(--deep)}
+.from label{font-weight:800;display:block;margin-bottom:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.from input{flex:1 1 180px;height:46px;border:0;border-radius:23px;padding:0 18px;font-size:16px;background:#fff;color:var(--whale)}
+#msg{margin:8px 0 0;font-size:14px}
+.tools{padding:10px 18px;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid #ffffff2b}
+.tools select{height:44px;flex:1 1 140px;border:0;border-radius:22px;padding:0 14px;background:#ffffff1f;color:#fff;font-size:16px}
+.tools option{color:var(--whale);background:#fff}
+#scroll{overflow-y:auto;flex:1}
+#list{list-style:none;margin:0;padding:0}
+#list li{border-bottom:1px solid #ffffff21;display:grid;grid-template-columns:52px minmax(0,1fr)}
+.ck{display:grid;place-items:center;cursor:pointer;padding-left:8px}.ck input{appearance:none;width:26px;height:26px;margin:0;border:2px solid #fff;border-radius:8px;display:grid;place-items:center;cursor:pointer}
+.ck input:checked{background:var(--sun);border-color:var(--sun)}.ck input:checked::after{content:"";width:7px;height:13px;margin-top:-3px;border:solid var(--whale);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.pin.in{background:var(--sun);box-shadow:0 0 0 3px var(--whale),0 2px 5px #0006}
+#bar{display:none}
+.spot{width:100%;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border:0;color:inherit;padding:11px 18px 11px 4px}
+.spot:hover{background:#ffffff12}.spot:focus-visible{outline-offset:-3px}
+.num{width:30px;height:30px;border-radius:50%;background:#fff;color:var(--whale);display:grid;place-items:center;font-weight:800;font-size:14px}
+.num.x{background:var(--sun);width:18px;height:18px;margin-left:6px}
+.spot b{display:block;line-height:1.25}.spot small{font-size:14px;color:#cfe3f7}
+.t{text-align:right;font-weight:800;font-size:17px;white-space:nowrap}.t small{display:block;font-weight:600}
+.open{background:var(--deep)}
+.more{grid-column:1/-1;padding:0 18px 16px}.more p{margin:0 0 10px;font-size:15px}.more .when{font-weight:800;color:var(--sun)}
+#trip{background:var(--sun);color:var(--whale);padding:14px 18px;max-height:46%;overflow-y:auto}
+#trip[hidden]{display:none}
+#trip h2{font-size:18px}#trip .tot{font:400 34px/1.1 "Paytone One",sans-serif;margin:2px 0 4px}#trip .sub{margin:0 0 4px;font-weight:700;font-size:15px}#trip a:not(.btn){color:var(--deep)}
+#trip .btn{background:var(--whale);color:#fff}
+#trip ol{list-style:none;margin:8px 0;padding:0}
+#trip li{display:flex;gap:8px;align-items:center;font-size:15px;line-height:1.3}
+#trip li span{flex:1}#trip li button{width:44px;height:44px;border:0;background:none;color:var(--whale);font-size:22px;font-weight:800}
+#trip .opts{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:14px;font-weight:700}
+#trip input,#trip select{height:44px;border:0;border-radius:10px;padding:0 10px;background:#fff;color:var(--whale);font-size:16px;color-scheme:light;margin-left:6px}
+@media(max-width:860px){main{display:block;height:auto;min-height:0}#mapbox{height:54vh;min-height:300px;position:sticky;top:0;z-index:5}#list li{scroll-margin-top:55vh}aside{overflow:visible}#scroll{overflow:visible}#trip{max-height:none;scroll-margin-top:55vh}#bar:not([hidden]){display:block;position:sticky;bottom:0;z-index:6;width:100%;min-height:52px;border:0;background:var(--sun);color:var(--whale);font-weight:800;font-size:17px;box-shadow:0 -3px 10px #0005}}
+</style>
+<main>
+<div id="mapbox"><div id="map" aria-label="Map of the Oregon Coast"></div><button class="btn" id="fit" type="button">Whole coast</button></div>
+<aside>
+<form class="from" id="form"><label for="from">From</label><div class="row"><input id="from" list="towns" autocomplete="street-address" placeholder="Address, town or ZIP" value="McMinnville, OR"><button class="btn">Map it</button></div><datalist id="towns"></datalist><p id="msg" role="status">Loading the map…</p></form>
+<div class="tools"><select id="sort" aria-label="Sort spots"><option value="time">Closest first</option><option value="ns">North to south</option></select><select id="filter" aria-label="Filter spots"><option value="all">All 20 spots</option><option value="staff">Volunteers on site</option><option value="North">North coast</option><option value="Central">Central coast</option><option value="South">South coast</option></select></div>
+<section id="trip" hidden></section>
+<div id="scroll"><ul id="list"></ul></div><button id="bar" type="button" hidden></button>
+</aside>
+</main>
+
+<style>
+.know{background:linear-gradient(180deg,#0b4a94,#082f68);padding:clamp(32px,5vw,60px) max(5vw,18px)}
+.know>div{max-width:1240px;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:32px 48px}
+.know h2{font-size:28px;margin-bottom:12px}.know p{margin:0 0 12px;max-width:65ch}
+.big{font:400 64px/1 "Paytone One",sans-serif;display:block;color:var(--sun)}
+footer{background:var(--whale);padding:24px max(5vw,18px);font-size:14px}footer p{max-width:1240px;margin:0 auto 8px}
+</style>
+<section class="know"><div>
+<div><h2>What’s passing by</h2><p><span class="big">30 an hour</span>is roughly how many gray whales pass at the southbound peak, on their way from Alaska to Baja.</p><p>They come back north from late March into June, at a slower six or so an hour.</p></div>
+<div><h2>How to spot one</h2><p>Scan the horizon with your bare eyes first and look for a puff of white mist. Then raise the binoculars to that spot.</p><p>A whale usually blows several times before a longer dive. A lifted tail means it’s going deep, so look farther south for the next blow.</p><p>Morning light behind you and a calm sea make the puffs easiest to see.</p></div>
+<div><h2>Before you drive</h2><p>Volunteers are out 10 am to 1 pm each day. The Depoe Bay center stays open until 4 pm.</p><p>State parks that need a parking permit charge $10 a day for Oregon plates, $12 for others. <a href="https://stateparks.oregon.gov/index.cfm?do=visit.parking">See which parks</a>.</p><p>Check <a href="https://www.tripcheck.com">TripCheck</a> for road conditions, stay behind fences, and never turn your back on the surf.</p></div>
+</div></section>
+<footer><p>Spots and facts: <a href="https://stateparks.oregon.gov/index.cfm?do=things-to-do.whale-watching">Oregon State Parks</a> and <a href="https://orwhalewatch.org/">Oregon Whale Watch</a>. This year’s 15 staffed sites as listed by <a href="https://www.beachconnection.net/news/whale-spectacle-where-catch-oregon-coast-whale-week-dec.php">Oregon Coast Beach Connection</a>.</p><p>Drive times are estimates from your town over main highways, without traffic or closures. The Google Maps button uses your full address and live traffic. Addresses: Google Maps; turnouts without a street number show the nearest road or address. Map data: Natural Earth, US Census.</p></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+// id, name, place, coast, lat, lng, staffed, note, optional access leg from a highway point [lat,lng,miles,minutes]
+const S=[
+['stevens','Fort Stevens, Peter Iredale wreck','near Astoria','North',46.1783,-123.9775,1,'Watch from the beach beside the bones of a 1906 shipwreck. You’re at sea level here, so a clear, calm day helps.',[46.165,-123.92,5,11]],
+['ecola','Ecola State Park','Cannon Beach','North',45.9193,-123.972,0,'High headland views over Cannon Beach. The park posted a November notice that the flush restrooms were closed, with portables in the lot.'],
+['neah','Neahkahnie Mountain Overlook','Manzanita','North',45.7445,-123.9608,1,'Highway 101 pullouts cut into the side of the mountain. You can watch from right beside your car.'],
+['meares','Cape Meares Lighthouse','Oceanside','North',45.4868,-123.974,1,'A short walk to a stubby lighthouse and clifftop viewpoints. No volunteers here on December 27.',[45.456,-123.844,10,22]],
+['kiwanda','Cape Kiwanda','Pacific City','North',45.2165,-123.968,0,'A sandstone cape beside a wide beach, with the haystack rock offshore.'],
+['boiler','Boiler Bay','Depoe Bay','Central',44.8305,-124.064,1,'An open, grassy bluff just off Highway 101 with a wide sweep of ocean and big surf below.'],
+['depoe','Whale Watching Center','Depoe Bay','Central',44.8103,-124.0625,1,'The indoor choice: exhibits, ocean windows, binoculars to borrow and staff who know whales. Phone 541-765-3304.'],
+['rocky','Rocky Creek','Depoe Bay','Central',44.7835,-124.0705,1,'A forested bluff right over the water, usually quieter than the stops in town.'],
+['otter','Otter Crest, Cape Foulweather','Depoe Bay','Central',44.76,-124.0671,1,'About 500 feet up, with one of the longest views on the central coast and a historic lookout gift shop.'],
+['yaquina','Yaquina Head','Newport','Central',44.6765,-124.0775,1,'A headland reaching a mile out to sea, with Oregon’s tallest lighthouse. There’s an entrance fee, and state park permits don’t cover it.'],
+['davis','Don Davis Park','Newport','Central',44.6335,-124.0615,0,'A small city park above Nye Beach, handy for coffee before or after.'],
+['yachats','Yachats State Recreation Area','Yachats','Central',44.3108,-124.107,1,'In the middle of town at the river mouth, with waves breaking on black rock close by.'],
+['perpetua','Cape Perpetua Turnout','Yachats','Central',44.287,-124.11,1,'A Highway 101 turnout under the headland. Easy to pair with Yachats or Heceta Head.'],
+['heceta','Heceta Head Lighthouse','north of Florence','Central',44.1374,-124.126,1,'A walk up to the lighthouse from the cove, with the ocean opening out at the top.'],
+['sealion','Sea Lion Caves turnout','north of Florence','Central',44.1205,-124.126,0,'Cliffside highway turnout looking back at Heceta Head. You may see sea lions as well.'],
+['umpqua','Umpqua River Lighthouse','Reedsport','South',43.6623,-124.196,1,'A hillside view over the river mouth and dunes, with park rangers around all week.'],
+['shore','Shore Acres','Coos Bay','South',43.3223,-124.382,1,'Sandstone cliffs, a sheltered observation building and famous storm waves.',[43.366,-124.218,12.5,26]],
+['face','Face Rock','Bandon','South',43.1056,-124.432,1,'A bluff above Bandon’s sea stacks. The view starts at the parking lot.'],
+['ferrelo','Cape Ferrelo','north of Brookings','South',42.1068,-124.3463,0,'Open grassy headland on the Boardman coast. The view is good from the lot, better down the trail.'],
+['harris','Harris Beach','Brookings','South',42.0657,-124.306,1,'The southernmost staffed site, with sea stacks offshore and Brookings next door.']
+].map(([id,name,place,coast,lat,lng,staff,note,acc])=>({id,name,place,coast,lat,lng,staff,note,acc}));
+// street addresses; "near" marks turnouts and parks with no street number of their own
+const A={stevens:'Peter Iredale Rd, Hammond, OR 97121',ecola:'Ecola State Park Rd, Cannon Beach, OR 97110',neah:'US-101, Oswald West State Park, Arch Cape, OR 97102',meares:'3500 Cape Meares Loop, Tillamook, OR 97141',kiwanda:'Cape Kiwanda Dr, Pacific City, OR 97135',boiler:'US-101, Depoe Bay, OR 97341',depoe:'119 US-101, Depoe Bay, OR 97341',rocky:'3600 Otter Crest Loop, Depoe Bay, OR 97341',otter:'4905 Otter Crest Loop, Depoe Bay, OR 97341',yaquina:'750 NW Lighthouse Dr, Newport, OR 97365',davis:'840 W Olive St, Newport, OR 97365',yachats:'429 Ocean View Dr, Yachats, OR 97498',perpetua:'Near 2400 US-101, Yachats, OR 97498',heceta:'725 Summer St, Florence, OR 97439',sealion:'91560 US-101, Florence, OR 97439',umpqua:'1020 Lighthouse Rd, Winchester Bay, OR 97467',shore:'89526 Cape Arago Hwy, Coos Bay, OR 97420',face:'Beach Loop Rd, Bandon, OR 97411',ferrelo:'Near 18550 US-101, Brookings, OR 97415',harris:'96577 W Harris Heights Rd, Brookings, OR 97415'};
+S.forEach(s=>s.addr=A[s.id]);
+let n=0;S.forEach(s=>{if(s.staff)s.n=++n});const by=Object.fromEntries(S.map(s=>[s.id,s]));
+
+// ---- state
+let st={from:'McMinnville, OR',sort:'time',filter:'all',sel:null,trip:[],dep:'08:30',stay:45};
+try{Object.assign(st,JSON.parse(localStorage.getItem('whales')||'{}'))}catch(e){}
+const clean=()=>{st.trip=(Array.isArray(st.trip)?st.trip:[]).filter(i=>by[i]);if(!by[st.sel])st.sel=null};
+const save=()=>{try{localStorage.setItem('whales',JSON.stringify(st))}catch(e){}};
+window.claude?.hot?.snapshot(()=>({...st,typed:$('from').value}));
+
+// ---- today, on Oregon time
+const P=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(p=>[p.type,+p.value]));
+const week=P.year===2026&&P.month===12&&P.day>=27;
+if(week){const left=31-P.day;
+$('status').textContent=P.hour<10?'Volunteers are out today, 10 am to 1 pm':P.hour<13?'Volunteers are out right now, until 1 pm':left?'Volunteers are back tomorrow, 10 am to 1 pm, through December 31':'Whale Watch Week just wrapped up, but the whales keep passing until mid-January';}
+else if(P.year>2026)$('status').textContent=P.year===2027&&P.month===1&&P.day<16?'Gray whales are still heading south until mid-January':'Spring Whale Watch Week: March 20–28, 2027';
+
+// ---- map
+const map=L.map('map',{zoomSnap:.25,minZoom:6,maxZoom:13,zoomControl:false,maxBounds:[[39.5,-131],[49,-114]],scrollWheelZoom:true});
+L.control.zoom({position:'bottomright'}).addTo(map);map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+const coast=L.latLngBounds([[41.95,-125],[46.3,-122.5]]);
+const wide=()=>map.fitBounds(coast,{padding:[6,6]});wide();
+$('fit').onclick=()=>{map.fitBounds(coast)};
+new ResizeObserver(()=>map.invalidateSize()).observe($('map'));
+
+let D=null,adj,zips,origin=null,runs={};
+const pins={};let route=L.layerGroup().addTo(map),homeM;
+S.forEach(s=>{pins[s.id]=L.marker([s.lat,s.lng],{title:s.name,alt:s.name,keyboard:true,zIndexOffset:s.staff?500:200,icon:L.divIcon({className:'',html:'',iconSize:[0,0]})}).addTo(map).on('click',()=>pick(s.id,true)).bindTooltip(()=>{const r=time(s);return `${esc(s.name)}${r?'<br>'+hm(r.min)+' drive':''}`},{direction:'top',offset:[0,-14]})});
+// Crowded pins slide out over the water, tied back to the real spot by a line.
+function pinsDraw(){
+ const gap=Math.min(29,map.getSize().y/17),a=S.filter(s=>s.staff).map(s=>{const p=map.latLngToLayerPoint([s.lat,s.lng]);return{s,x:p.x,y0:p.y,y:p.y}});
+ for(let k=0;k<200;k++)for(let i=1;i<a.length;i++){const d=gap-(a[i].y-a[i-1].y);if(d>0){a[i].y+=d/2;a[i-1].y-=d/2}}
+ const off={};a.forEach(q=>{const dy=q.y-q.y0;off[q.s.id]=Math.abs(dy)<3?[0,0]:[-34,dy]});
+ S.forEach(s=>{const[x,y]=off[s.id]||[0,0],on=st.sel===s.id,len=Math.hypot(x,y);
+  pins[s.id].setIcon(L.divIcon({className:'',iconSize:[0,0],html:(len?`<i class="lead" style="width:${len}px;transform:rotate(${Math.atan2(y,x)}rad)"></i>`:'')+`<div class="pin ${s.staff?'':'x'} ${on?'on':''} ${st.trip.includes(s.id)?'in':''}" style="left:${x}px;top:${y}px">${s.n||''}</div>`}));
+  pins[s.id].setZIndexOffset(on?2000:s.staff?500:200)});
+}
+map.on('zoomend',pinsDraw);
+
+// ---- gray whales heading south
+const lane=[[46.6,-124.55],[45.6,-124.45],[44.8,-124.55],[44,-124.6],[43.3,-124.85],[42.8,-125],[42.2,-124.85],[41.6,-124.7]];
+const at=f=>{const k=f*(lane.length-1),i=Math.min(Math.floor(k),lane.length-2),u=k-i;return[lane[i][0]+(lane[i+1][0]-lane[i][0])*u,lane[i][1]+(lane[i+1][1]-lane[i][1])*u]};
+const facts=['Gray whales swim one of the longest migrations of any mammal.','Those pale patches are barnacles and old barnacle scars.','A gray whale’s blow can look heart-shaped from behind.','More than 200 gray whales stop to feed along Oregon in summer instead of going all the way north.','A grown gray whale can reach about 45 feet, longer than a school bus.','Calves are born in the warm lagoons of Baja, then make the trip north in spring.'];
+const body='<path d="M15 66c-6-3-9-14-9-26C6 27 11 17 13.500 9 10 8 5 6 1 1c6 0 11 1 14 4 3-3 8-4 14-4-4 5-9 7-12.500 8C19 17 24 27 24 40c0 12-3 23-9 26z" fill="#1b1c38"/><path d="M7 41c-4 0-7-4-8-10 5 1 8 4 9 7zM23 41c4 0 7-4 8-10-5 1-8 4-9 7z" fill="#34355c"/><g fill="#b9bfe0"><circle cx="12" cy="58" r="1.800"/><circle cx="17" cy="61" r="1.300"/><circle cx="18" cy="52" r="1.500"/><circle cx="12" cy="36" r="1.300"/><circle cx="17" cy="28" r="1.200"/></g>';
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const pod=facts.map((f,i)=>{const w={f:(i+.35)/facts.length,dx:(i%2?-.28:0),m:L.marker([45,-125],{keyboard:false,zIndexOffset:-500,icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="swim"><svg viewBox="0 0 30 68">${body}<g class="puff" style="animation-delay:${-i*1.3}s" fill="#fff"><circle cx="11" cy="46" r="5"/><circle cx="19" cy="46" r="5"/><circle cx="15" cy="41" r="6"/></g></svg></div>`})}).addTo(map).bindPopup(f)};return w});
+let zooming=false;map.on('zoomstart',()=>zooming=true).on('zoomend',()=>zooming=false);
+const swim=()=>{if(zooming)return;pod.forEach((w,i)=>{if(!still&&!w.m.isPopupOpen())w.f=(w.f+.00012)%1;const p=at(w.f);w.m.setLatLng([p[0],p[1]-.45+w.dx+Math.sin(w.f*60+i)*.02])})};swim();if(!still)setInterval(()=>{if(!document.hidden)swim()},100);
+
+// ---- routing: shortest time over real highway lines
+const km=(a,b)=>Math.hypot((a[0]-b[0])*.111,(a[1]-b[1])*.1113*Math.cos((a[0]+b[0])/2000*Math.PI/180));
+const near=p=>{let b=1e9,q=0;D.g.n.forEach((v,i)=>{const d=km(p,v);if(d<b)b=d,q=i});return[q,b]};
+function hook(lat,lng,acc){ // join a place to the highway network
+ if(acc){const[i]=near([acc[0]*1e3,acc[1]*1e3]);return{i,mi:acc[2],min:acc[3]}}
+ const[i,d]=near([lat*1e3,lng*1e3]),mi=d*1.35/1.609;return{i,mi,min:mi/28*60}}
+function run(i){ // Dijkstra with a binary heap
+ if(runs[i])return runs[i];const T={[i]:0},M={[i]:0},V={},h=[[0,i]];
+ const push=v=>{let k=h.push(v)-1;while(k){const p=(k-1)>>1;if(h[p][0]<=h[k][0])break;[h[p],h[k]]=[h[k],h[p]];k=p}};
+ const pop=()=>{const r=h[0],e=h.pop();if(h.length){h[0]=e;let k=0;for(;;){let c=2*k+1;if(c>=h.length)break;if(c+1<h.length&&h[c+1][0]<h[c][0])c++;if(h[k][0]<=h[c][0])break;[h[k],h[c]]=[h[c],h[k]];k=c}}return r};
+ while(h.length){const[t,x]=pop();if(t>T[x])continue;for(const[y,m,w]of adj[x]){const v=t+w;if(v<(T[y]??1e9)){T[y]=v;M[y]=M[x]+m;V[y]=x;push([v,y])}}}
+ return runs[i]={T,M,V}}
+function leg(a,b){ // a,b: {lat,lng,h}
+ const r=run(a.h.i);if(r.T[b.h.i]==null)return null;const line=[[b.lat,b.lng]];let x=b.h.i;
+ while(x!=null){line.push(D.g.n[x].map(v=>v/1e3));x=r.V[x]}line.push([a.lat,a.lng]);
+ let min=r.T[b.h.i]/100+a.h.min+b.h.min,mi=r.M[b.h.i]/100+a.h.mi+b.h.mi;
+ if(a.h.i===b.h.i){mi=Math.max(.3,km([a.lat*1e3,a.lng*1e3],[b.lat*1e3,b.lng*1e3])*1.3/1.609);min=Math.max(2,mi/30*60)}
+ return{min,mi,line}}
+const time=s=>origin&&D?s.r:null;
+const hm=m=>{m=m<20?Math.max(1,Math.round(m)):Math.round(m/5)*5;const h=Math.floor(m/60),r=m%60;return h?`${h} hr${r?` ${r} min`:''}`:`${r} min`};
+const clock=m=>{m=((Math.round(m)%1440)+1440)%1440;const h=Math.floor(m/60);return`${h%12||12}:${String(m%60).padStart(2,'0')} ${h<12?'am':'pm'}`};
+
+// ---- address to town
+function find(q){
+ const z=[...q.matchAll(/\b\d{5}\b/g)].map(m=>m[0]).reverse();
+ for(const c of z){const r=zips.find(v=>v[0]===c);if(r)return{lat:r[3]/1e3,lng:r[4]/1e3,town:r[1]+', '+r[2]}}
+ const t=' '+q.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
+ const state=/ (wa|washington) (usa? )?$/.test(t)?'WA':/ (ca|california) (usa? )?$/.test(t)?'CA':/ (id|idaho) (usa? )?$/.test(t)?'ID':/ (or|oregon) (usa? )?$/.test(t)?'OR':'';
+ let best=null;for(const v of zips){if(state&&v[2]!==state)continue;const nm=' '+v[1].toLowerCase()+' ',k=t.lastIndexOf(nm);if(k<0)continue;const e=k+nm.length,sc=e*1000+nm.length*10+(v[2]==='OR'?1:0);if(!best||sc>best.sc)best={sc,city:v[1],s:v[2]}}
+ if(!best)return null;const a=zips.filter(v=>v[1]===best.city&&v[2]===best.s),md=k=>a.map(v=>v[k]).sort((x,y)=>x-y)[a.length>>1]/1e3;
+ return{lat:md(3),lng:md(4),town:best.city+', '+best.s}}
+function setFrom(q,fit){
+ q=q.trim();const o=q&&find(q);
+ if(!o){$('msg').textContent=q?'Couldn’t place that. Add a town or ZIP in Oregon, southern Washington or northern California.':'Type an address, town or ZIP.';return}
+ o.h=hook(o.lat,o.lng);origin=o;st.from=q;S.forEach(s=>s.r=leg(o,s));order();
+ $('msg').textContent=`Drive times from ${o.town}`;
+ homeM?.remove();homeM=L.marker([o.lat,o.lng],{title:'From: '+o.town,zIndexOffset:1000,icon:L.divIcon({className:'',iconSize:[0,0],html:'<div class="home"></div>'})}).addTo(map);
+ save();draw(fit)}
+
+// ---- drawing
+const gm=(stops)=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+encodeURIComponent(st.from)+'&destination='+encodeURIComponent(q(stops.at(-1)))+(stops.length>1?'&waypoints='+encodeURIComponent(stops.slice(0,-1).map(q).join('|')):'');
+const q=s=>({stevens:'Wreck of the Peter Iredale',neah:'Neahkahnie Viewpoint',depoe:'119 S Hwy 101, Depoe Bay',otter:'Otter Crest State Scenic Viewpoint',rocky:'Rocky Creek State Scenic Viewpoint',boiler:'Boiler Bay State Scenic Viewpoint',perpetua:'44.2870,-124.1100',sealion:'Sea Lion Caves',umpqua:'Umpqua River Lighthouse',shore:'Shore Acres State Park',face:'Face Rock State Scenic Viewpoint',harris:'Harris Beach State Park',ferrelo:'Cape Ferrelo Viewpoint',davis:'Don Davis City Park',meares:'Cape Meares Lighthouse',heceta:'Heceta Head Lighthouse',yaquina:'Yaquina Head Outstanding Natural Area'}[s.id]||s.name)+(s.id==='perpetua'?'':', Oregon');
+function draw(fit){
+ pinsDraw();
+ const list=S.filter(s=>st.filter==='all'||(st.filter==='staff'?s.staff:s.coast===st.filter));
+ if(st.sort==='time'&&origin)list.sort((a,b)=>(a.r?.min??1e9)-(b.r?.min??1e9));
+ $('list').innerHTML=list.map(s=>{const o=st.sel===s.id,r=time(s),inn=st.trip.includes(s.id);return`<li class="${o?'open':''}" id="li-${s.id}"><label class="ck"><input type="checkbox" id="ck-${s.id}" data-ck="${s.id}" aria-label="Add ${s.name} to trip" ${inn?'checked':''}></label><button class="spot" data-pick="${s.id}" aria-expanded="${o}"><span class="num ${s.staff?'':'x'}">${s.n||''}</span><span><b>${s.name}</b><small>${s.addr}</small></span><span class="t">${r?`${hm(r.min)}<small>${Math.round(r.mi)} mi</small>`:''}</span></button>${o?`<div class="more"><p>${s.note}</p><p class="when">${s.id==='depoe'?'Open 10 am to 4 pm, December 27–31':s.staff?'Volunteers 10 am to 1 pm, December 27–31':'No volunteers this week. An Oregon Whale Watch “best place.”'}</p>${r&&s.staff?`<p>Leave by ${clock(600-Math.ceil(r.min/5)*5)} to be there at 10.</p>`:''}<div class="row"><a class="btn" href="${esc(gm([s]))}" target="_blank" rel="noopener">Google Maps</a><button class="btn quiet" data-copy="${s.id}">Copy address</button></div></div>`:''}</li>`}).join('');
+ route.clearLayers();const lines=[];const T=st.trip.map(i=>by[i]);
+ if(T.length&&origin){let p=origin;let[h,m]=st.dep.split(':').map(Number),t=h*60+m,drive=0,mi=0;
+  const rows=T.map((s,k)=>{const l=leg(p,s);p=s;if(!l)return'';lines.push(l.line);drive+=l.min;mi+=l.mi;t+=l.min;const a=t;t+=+st.stay;const end=s.id==='depoe'?960:780,ok=s.staff&&a<end&&t>600;
+   return`<li><span><b>${clock(Math.round(a/5)*5)} ${s.name}</b><br>${hm(l.min)} drive${s.staff?ok?s.id==='depoe'?', center open':', volunteers until 1 pm':s.id==='depoe'?', center closed':', outside volunteer hours':''}</span><button data-trip="${s.id}" aria-label="Remove ${s.name}">×</button></li>`}).join('');
+  const back=leg(p,origin);
+  const rt=back?drive+back.min:drive,n=T.length;
+  $('trip').innerHTML=`<h2>Total drive, ${n} ${n>1?'spots':'spot'}</h2><p class="tot">${hm(drive)}</p><p class="sub">${Math.round(mi)} miles from ${esc(origin.town)}${n>1?' to the last stop':''}.${back?` Round trip ${hm(rt)}, ${Math.round(mi+back.mi)} miles.`:''}</p><ol>${rows}</ol><div class="opts"><label>Leave<input type="time" id="dep" value="${esc(st.dep)}"></label><label>Each stop<select id="stay">${[20,30,45,60,90].map(v=>`<option value="${v}" ${v==st.stay?'selected':''}>${v} min</option>`).join('')}</select></label></div>${back?`<p class="sub" style="margin:10px 0">Home around ${clock(Math.round((t+back.min)/5)*5)}</p>`:''}<div class="row"><a class="btn" href="${esc(gm(T))}" target="_blank" rel="noopener">Open in Google Maps</a><button class="btn" id="clear">Clear</button></div>`;
+  $('bar').textContent=`${n} ${n>1?'spots':'spot'}: ${hm(drive)} total drive`; }
+ $('trip').hidden=$('bar').hidden=!(T.length&&origin);
+ const s=by[st.sel];if(s?.r&&!T.length)lines.push(s.r.line);
+ lines.forEach(l=>{L.polyline(l,{color:'#0b4a94',weight:10,opacity:.9,interactive:false}).addTo(route);L.polyline(l,{color:'#fff',weight:5,interactive:false}).addTo(route)});
+ if(fit&&lines.length)map.fitBounds(L.latLngBounds(lines.flat()),{padding:[50,50],maxZoom:11,animate:false});
+}
+function pick(id,fromMap){st.sel=st.sel===id?null:id;save();draw(true);if(fromMap&&st.sel)$('li-'+id)?.scrollIntoView({block:innerWidth>860?'nearest':'start'})}
+// Stops are kept in the order with the least round-trip driving: every order up to 6 stops, else a sweep down or up the coast.
+function order(){const ids=S.map(s=>s.id).filter(i=>st.trip.includes(i));if(!origin||!D||ids.length<2){st.trip=ids;return}
+ const memo={},min=(a,b,k)=>memo[k]??=leg(a,b)?.min??999,cost=o=>{let c=min(origin,by[o[0]],'>'+o[0])*1.001;for(let i=1;i<o.length;i++)c+=min(by[o[i-1]],by[o[i]],o[i-1]+'>'+o[i]);return c+min(by[o.at(-1)],origin,o.at(-1)+'>')};
+ let b=[1e9];const tryIt=o=>{const c=cost(o);if(c<b[0])b=[c,o]};
+ if(ids.length>6){tryIt(ids);tryIt([...ids].reverse())}else{const go=(o,left)=>left.length?left.forEach(i=>go([...o,i],left.filter(j=>j!==i))):tryIt(o);go([],ids)}
+ st.trip=b[1]}
+function toggle(i){st.trip=st.trip.includes(i)?st.trip.filter(x=>x!==i):[...st.trip,i];order();save();
+ const y=()=>$('li-'+i)?.getBoundingClientRect().top,a=y();draw(true);$('ck-'+i)?.focus({preventScroll:true});const b=y();if(innerWidth<=860&&a!=null&&b!=null)scrollBy({top:b-a,behavior:'instant'})}
+
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pick)pick(b.dataset.pick);
+ else if(b.dataset.trip)toggle(b.dataset.trip);
+ else if(b.dataset.copy)navigator.clipboard.writeText(by[b.dataset.copy].addr).then(()=>b.textContent='Copied',()=>b.textContent='Couldn’t copy');
+ else if(b.id==='bar')$('trip').scrollIntoView({block:'start'});
+ else if(b.id==='clear'){st.trip=[];save();draw()}});
+$('list').addEventListener('change',e=>{if(e.target.dataset.ck)toggle(e.target.dataset.ck)});
+$('trip').addEventListener('change',e=>{if(e.target.id==='dep'&&e.target.value)st.dep=e.target.value;if(e.target.id==='stay')st.stay=+e.target.value;save();draw()});
+$('form').addEventListener('submit',e=>{e.preventDefault();setFrom($('from').value,true)});
+$('sort').onchange=e=>{st.sort=e.target.value;save();draw()};
+$('filter').onchange=e=>{st.filter=e.target.value;save();draw()};
+
+// ---- boot
+async function boot(d){
+ if(d&&d.from)Object.assign(st,d);const typed=st.typed;delete st.typed;clean();$('from').value=typed??st.from;$('sort').value=st.sort;$('filter').value=st.filter;draw();
+ try{const r=await fetch('map.json');if(!r.ok)throw 0;D=await r.json()}catch(e){$('msg').textContent='The map data didn’t load. Reload the page to try again.';return}
+ zips=D.zips;adj=D.g.n.map(()=>[]);D.g.e.forEach(([i,j,m,t])=>{adj[i].push([j,m,t]);adj[j].push([i,m,t])});
+ for(const[k,v]of Object.entries(D.land))L.polygon(v,{color:'#6d70a0',weight:1,fillColor:k==='Oregon'?'#1b1c38':'#2b2c50',fillOpacity:1,interactive:false,smoothFactor:.5}).addTo(map).bringToBack();
+ const big=L.layerGroup().addTo(map);D.roads.forEach(([w,,c])=>L.polyline(c,{color:w?'#b9bfe0':'#7f84b5',weight:w?2.5:1.5,interactive:false}).addTo(big));
+ [['Portland',45.515,-122.678,6],['Salem',44.943,-123.035,6],['Eugene',44.052,-123.087,6],['Medford',42.326,-122.876,6],['Bend',44.058,-121.315,6],['Roseburg',43.216,-123.342,7],['Astoria',46.188,-123.831,7],['Tillamook',45.456,-123.844,8],['Lincoln City',44.958,-124.018,8.5],['Newport',44.637,-124.053,8.5],['Florence',43.983,-124.1,8],['Coos Bay',43.366,-124.218,7],['Bandon',43.119,-124.408,9],['Brookings',42.053,-124.284,8.5],['McMinnville',45.21,-123.199,7.5],['Corvallis',44.565,-123.262,7.5],['Reedsport',43.702,-124.097,8.5],['Cannon Beach',45.892,-123.962,9],['Yachats',44.311,-124.105,10],['Depoe Bay',44.809,-124.063,10.5],['Grants Pass',42.439,-123.328,7.5],['Gold Beach',42.407,-124.422,8]].forEach(([t,a,b,z])=>{const m=L.marker([a,b],{interactive:false,keyboard:false,zIndexOffset:-900,icon:L.divIcon({className:'town',html:t,iconSize:[120,18],iconAnchor:[3,9]})});const f=()=>map.getZoom()>=z?m.addTo(map):m.remove();map.on('zoomend',f);f()});
+ $('towns').innerHTML=[...new Set(zips.filter(z=>z[2]==='OR').map(z=>z[1]+', OR'))].sort().map(t=>`<option value="${esc(t)}">`).join('');
+ S.forEach(s=>s.h=hook(s.lat,s.lng,s.acc));setFrom(st.from,false);if(!origin)setFrom('McMinnville, OR');
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+</body></html>
